@@ -1,9 +1,6 @@
 'use client'
 
-import { useState } from 'react'
 import Image from 'next/image'
-import { Pause, Play } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import styles from './BrandMarquee.module.css'
 
 const brands = [
@@ -15,6 +12,22 @@ const brands = [
   { name: 'Kawasaki', file: 'kawasaki.png' },
   { name: 'Bajaj', file: 'bajaj.png' },
   { name: 'Hatasu', file: 'hatasu.jpg' },
+  { name: 'Samsung', file: 'samsung.png' },
+  { name: 'Sony', file: 'sony.png' },
+  { name: 'LG', file: 'lg.png' },
+  { name: 'TCL', file: 'tcl.png' },
+  { name: 'Skyworth', file: 'skyworth.png' },
+  { name: 'Fujidenzo', file: 'fujidenzo.png' },
+  { name: 'Astron', file: 'astron.png' },
+  { name: 'DbAudio', file: 'dbaudio.png' },
+  { name: 'Devant', file: 'devant.png' },
+  { name: 'Hisense', file: 'hisense.png' },
+  { name: 'Pensonic', file: 'pensonic.png' },
+  { name: 'Markes', file: 'markes.png' },
+  { name: 'La Germania', file: 'la-germania.png' },
+  { name: 'Haier', file: 'haier.png' },
+  { name: 'fabriano', file: 'fabriano.png' },
+  { name: 'Dowell', file: 'dowell.png' },
 ]
 
 export default function BrandMarquee() {

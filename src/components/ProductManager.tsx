@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createProduct, updateProduct, deleteProduct } from '@/lib/api'
+import { createProduct, updateProduct, deleteProduct } from '@/features/products/api'
 import { adjustStock, filterProducts, getStats, validateProduct } from '@/features/products/utils'
 import { categories } from '@/features/products/types'
 import type { CategoryFilter, Product, ProductInput } from '@/features/products/types'

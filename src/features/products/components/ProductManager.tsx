@@ -6,11 +6,11 @@ import { createProduct, updateProduct, deleteProduct } from '@/features/products
 import { adjustStock, filterProducts, getStats, validateProduct } from '@/features/products/utils'
 import { categories } from '@/features/products/types'
 import type { CategoryFilter, Product, ProductInput } from '@/features/products/types'
-import FilterBar from './FilterBar'
-import ProductForm from './ProductForm'
-import ProductTable from './ProductTable'
-import StatsPanel from './StatsPanel';
-import Modal from './ui/Modal'
+import FilterBar from '@/features/products/components/FilterBar'
+import ProductForm from '@/features/products/components/ProductForm'
+import ProductTable from '@/features/products/components/ProductTable'
+import StatsPanel from '@/features/products/components/StatsPanel';
+import Modal from '@/components/ui/Modal'
 
 interface ProductManagerProps {
   initialProducts: Product[];

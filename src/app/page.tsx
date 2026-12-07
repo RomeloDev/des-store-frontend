@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { getProducts } from '@/features/products/api'
-import ProductManager from '@/components/ProductManager'
+import ProductManager from '@/features/products/components/ProductManager'
 
 async function ProductsLoader() {
   const products = await getProducts()

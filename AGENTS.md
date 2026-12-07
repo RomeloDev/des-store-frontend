@@ -125,10 +125,11 @@ features that do not exist yet.
 - `src/features/products/`: everything about products.
   - `components/` (ProductManager, ProductForm, ProductTable, FilterBar, StatsPanel)
   - `api.ts` (getProducts, createProduct, updateProduct, deleteProduct)
-  - `utils.ts` (formatPrice, getStockStatus, filterProducts, adjustStock, getStats)
+  - `utils.ts` (formatPrice, getStockStatus, filterProducts, adjustStock, getStats, validateProduct)
   - `types.ts` (Product, ProductInput, Category, and related types)
 - `src/lib/http.ts`: the generic `request<T>()` function and API base URL. No product logic.
-- `src/components/ui/`: only primitives used by two or more features (Button, Badge, Card, Modal).
+- `src/components/ui/` holds generic primitives with no domain knowledge, even if only
+  one feature uses them today. Domain-specific components stay in their feature.
 - `src/types/`: only types shared by several features.
 - Future features (cart, orders, auth) each get their own `src/features/<name>/` folder.
 

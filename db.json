@@ -4,7 +4,7 @@
       "id": 1,
       "name": "Laptop",
       "price": 35000,
-      "stock": 14,
+      "stock": 13,
       "category": "Electronics"
     },
     {
@@ -31,7 +31,7 @@
     {
       "name": "Wireless Earphone",
       "price": 600,
-      "stock": 120,
+      "stock": 116,
       "category": "Accessories",
       "id": 5
     },

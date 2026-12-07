@@ -1,0 +1,41 @@
+.track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: scroll-brands 25s linear infinite;
+}
+
+.group {
+  display: flex;
+  flex: 1;
+}
+
+.track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-brands {
+  from {
+    transform: translateX(0%);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    width: 100%;
+    min-width: 0;
+    animation: none;
+  }
+
+  .group {
+    flex-wrap: wrap;
+  }
+
+  .duplicate {
+    display: none;
+  }
+}

@@ -1,16 +1,11 @@
-import { Suspense } from 'react'
-import { getProducts } from '@/features/products/api'
-import ProductManager from '@/features/products/components/ProductManager'
+import type { Metadata } from 'next'
+import StorefrontHome from '@/features/storefront/components/StorefrontHome'
 
-async function ProductsLoader() {
-  const products = await getProducts()
-  return <ProductManager initialProducts={products} />
+export const metadata: Metadata = {
+  title: 'DES Strong Motors | Appliances & Mobility',
+  description: 'Browse home appliances, motorcycles, and Bajaj models.',
 }
 
 export default function Home() {
-  return (
-    <Suspense fallback={<p className="p-6">Loading products...</p>}>
-      <ProductsLoader />
-    </Suspense>
-  )
+  return <StorefrontHome />
 }

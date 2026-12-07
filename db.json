@@ -1,0 +1,46 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Laptop",
+      "price": 35000,
+      "stock": 14,
+      "category": "Electronics"
+    },
+    {
+      "id": 2,
+      "name": "Keyboard",
+      "price": 1500,
+      "stock": 7,
+      "category": "Accessories"
+    },
+    {
+      "id": 3,
+      "name": "Monitor",
+      "price": 8000,
+      "stock": 22,
+      "category": "Electronics"
+    },
+    {
+      "id": 4,
+      "name": "Mouse",
+      "price": 500,
+      "stock": 15,
+      "category": "Accessories"
+    },
+    {
+      "name": "Wireless Earphone",
+      "price": 600,
+      "stock": 120,
+      "category": "Accessories",
+      "id": 5
+    },
+    {
+      "name": "Intel Core i5 12th gen",
+      "price": 12300,
+      "stock": 12,
+      "category": "Electronics",
+      "id": 6
+    }
+  ]
+}

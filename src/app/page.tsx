@@ -1,0 +1,16 @@
+import { Suspense } from 'react'
+import { getProducts } from '@/lib/api'
+import ProductManager from '@/components/ProductManager'
+
+async function ProductsLoader() {
+  const products = await getProducts()
+  return <ProductManager initialProducts={products} />
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<p className="p-6">Loading products...</p>}>
+      <ProductsLoader />
+    </Suspense>
+  )
+}

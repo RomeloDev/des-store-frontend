@@ -1,7 +1,7 @@
 'use client';
 
-import type { Product, StockStatus } from '@/types/product';
-import { formatPrice, getStockStatus } from '@/lib/product';
+import type { Product, StockStatus } from '@/features/products/types';
+import { formatPrice, getStockStatus } from '@/features/products/utils';
 
 interface ProductTableProps {
     products: Product[];

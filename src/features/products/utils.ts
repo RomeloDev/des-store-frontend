@@ -1,4 +1,4 @@
-import type { CategoryFilter, InventoryStats, Product, ProductInput, StockStatus } from '@/types/product';
+import type { CategoryFilter, InventoryStats, Product, ProductInput, StockStatus } from '@/features/products/types';
 
 export const LOW_STOCK_LIMIT = 5;
 

@@ -1,4 +1,4 @@
-import type { Product, ProductInput } from '@/types/product';
+import type { Product, ProductInput } from '@/features/products/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 

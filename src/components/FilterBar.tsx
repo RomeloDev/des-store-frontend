@@ -1,6 +1,6 @@
 'use client';
 
-import type { Category, CategoryFilter } from '@/types/product';
+import type { Category, CategoryFilter } from '@/features/products/types';
 
 interface FilterBarProps {
     category: CategoryFilter;

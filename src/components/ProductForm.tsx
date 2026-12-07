@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
-import { categories, type Category, type ProductInput } from '@/types/product';
+import { categories, type Category, type ProductInput } from '@/features/products/types';
 
 interface ProductFormProps {
     initialValues?: ProductInput;

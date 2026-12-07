@@ -1,5 +1,5 @@
-import type { InventoryStats } from '@/types/product';
-import { formatPrice } from '@/lib/product';
+import type { InventoryStats } from '@/features/products/types';
+import { formatPrice } from '@/features/products/utils';
 
 interface StatsPanelProps {
     stats: InventoryStats;

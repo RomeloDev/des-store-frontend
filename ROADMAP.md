@@ -15,6 +15,7 @@ inquiry without changing stock.
 | Page | Audience | What they can do |
 | --- | --- | --- |
 | `/` | Shoppers | Browse featured collections, promotions, and links to products and company information. |
+| `/appliances` | Shoppers | Browse the Air Conditioning collection from the Laravel catalog. |
 | `/store` | Shoppers | Browse appliances, motorcycles, and Bajaj models. Search and filter by product kind or brand. |
 | `/store/[id]` | Shoppers | See product details and availability. Add an in-stock appliance to the cart or start a vehicle inquiry. |
 | `/cart` | Shoppers | Review appliances, change quantities, and remove items. |
@@ -41,6 +42,7 @@ inquiry without changing stock.
 - [x] Add a scrolling brand strip using the supplied logo assets.
 - [x] Load top-level navigation and the Appliances submenu from Laravel.
 - [x] Show Window Type and Split Type in the Air Conditioning submenu.
+- [x] Load Air Conditioning product cards on the Appliances page from Laravel.
 - [x] Make the current Inventory page available at `/inventory`.
 
 - [ ] Define a storefront product that builds on the existing Product type with

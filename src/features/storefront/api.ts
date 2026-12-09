@@ -1,4 +1,4 @@
-import type { CategoryLink } from './types';
+import type { CategoryLink, ProductCard } from './types';
 
 type CategoryDetail = CategoryLink & { children: CategoryLink[] };
 
@@ -19,4 +19,8 @@ export function getTopLevelCategories(): Promise<CategoryLink[]> {
 
 export function getCategory(slug: string): Promise<CategoryDetail> {
     return getCategoryData(`/categories/${encodeURIComponent(slug)}`);
+}
+
+export function getProductsByCategory(slug: string): Promise<ProductCard[]> {
+    return getCategoryData(`/categories/${encodeURIComponent(slug)}/products`);
 }

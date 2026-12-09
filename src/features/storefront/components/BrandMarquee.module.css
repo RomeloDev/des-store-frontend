@@ -2,7 +2,7 @@
   display: flex;
   width: max-content;
   min-width: 200%;
-  animation: scroll-brands 30s linear infinite;
+  animation: scroll-brands 45s linear infinite;
 }
 
 .group {

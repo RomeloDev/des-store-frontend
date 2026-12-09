@@ -39,6 +39,8 @@ inquiry without changing stock.
 - [x] Build the homepage UI first with sample content, category links, a featured
   carousel, and a company footer.
 - [x] Add a scrolling brand strip using the supplied logo assets.
+- [x] Load top-level navigation and the Appliances submenu from Laravel.
+- [x] Show Window Type and Split Type in the Air Conditioning submenu.
 - [x] Make the current Inventory page available at `/inventory`.
 
 - [ ] Define a storefront product that builds on the existing Product type with

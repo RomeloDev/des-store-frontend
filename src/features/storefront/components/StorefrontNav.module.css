@@ -1,0 +1,16 @@
+.dropdown::details-content {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, content-visibility 160ms allow-discrete;
+}
+
+.dropdown[open]::details-content {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown::details-content {
+    transition: none;
+  }
+}

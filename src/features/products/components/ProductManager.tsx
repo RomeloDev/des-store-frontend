@@ -49,7 +49,6 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
     setIsSaving(true)
     const ok = await run(() => createProduct(values))
     setIsSaving(false)
-    setError(null)
     return ok
   }
 
@@ -61,6 +60,11 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
 
   async function handleSaveEdit(values: ProductInput): Promise<boolean> {
     if (!editingProduct) return false
+    const validation = validateProduct(values, initialProducts, editingProduct.id)
+    if (validation !== null) {
+      setError(validation)
+      return false
+    }
     setIsSaving(true)
     const ok = await run(() => updateProduct(editingProduct.id, values))
     setIsSaving(false)
@@ -141,7 +145,14 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
       </div>
 
       {editingProduct && (
-        <Modal title="Edit product" error={error} onClose={() => setEditingProduct(null)}>
+        <Modal
+          title="Edit product"
+          error={error}
+          onClose={() => {
+            setEditingProduct(null)
+            setError(null)
+          }}
+        >
           {(close) => (
             <ProductForm
               key={editingProduct.id}

@@ -13,7 +13,7 @@ interface FilterBarProps {
 const pillBase =
     'inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950';
 
-export default function FilterTable({ category, categories, search, onCategoryChange, onSearchChange }: FilterBarProps) {
+export default function FilterBar({ category, categories, search, onCategoryChange, onSearchChange }: FilterBarProps) {
 
     const options: CategoryFilter[] = ['all', ...categories];
 

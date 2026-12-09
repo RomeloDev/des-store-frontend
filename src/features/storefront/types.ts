@@ -1,14 +1,98 @@
 export interface CategoryLink {
-    name: string;
-    slug: string;
+  name: string
+  slug: string
+}
+
+export interface CategoryTreeNode extends CategoryLink {
+  href: string
+  children: CategoryTreeNode[]
+}
+
+export interface PaginationMeta {
+  current_page: number
+  last_page: number
+  per_page: number
+  total: number
+  from: number | null
+  to: number | null
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  meta: PaginationMeta
+}
+
+export type ProductKind = 'appliance' | 'motorcycle' | 'bajaj'
+
+export interface ProductPrice {
+  amount: string
+  compare_at_amount?: string | null
+  on_sale?: boolean
+  currency?: string
+}
+
+export interface ProductImage {
+  path: string
+  alt_text: string | null
 }
 
 export interface ProductCard {
-    brand: { name: string };
-    products: {
-        id: number;
-        name: string;
-        slug: string;
-        price: { amount: string };
-    };
+  brand: {
+    id?: number
+    name: string
+    slug?: string
+  }
+  products: {
+    id: number
+    name: string
+    slug: string
+    price: ProductPrice
+  }
+  image?: ProductImage | null
+}
+
+export interface SpecificationRow {
+  label: string
+  value: string
+}
+
+export interface SpecificationSection {
+  title: string
+  rows: SpecificationRow[]
+}
+
+export interface BranchInventoryItem {
+  branch: {
+    name: string
+    slug: string
+  }
+  quantity: number
+  availability: 'in_stock' | 'out_of_stock'
+}
+
+export interface ProductDetail {
+  slug: string
+  name: string
+  sku?: string | null
+  kind?: ProductKind
+  short_description?: string | null
+  description?: string | null
+  specifications: SpecificationSection[]
+  price: ProductPrice
+  brand: {
+    name: string
+    slug: string
+  }
+  category: {
+    name: string
+    slug: string
+  }
+  images: ProductImage[]
+  branch_inventory: BranchInventoryItem[]
+}
+
+export interface ProductAction {
+  type: 'checkout' | 'sold-out' | 'inquiry'
+  label: string
+  canPurchase: boolean
 }

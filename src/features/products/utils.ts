@@ -1,12 +1,10 @@
 import type { CategoryFilter, InventoryStats, Product, ProductInput, StockStatus } from '@/features/products/types';
+import { formatPeso } from '@/lib/utils';
 
 export const LOW_STOCK_LIMIT = 5;
 
 export function formatPrice(amount: number): string {
-    return new Intl.NumberFormat('en-PH', {
-        style: 'currency',
-        currency: 'PHP',
-    }).format(amount);
+    return formatPeso(amount);
 }
 
 export function getStockStatus(product: Product): StockStatus {

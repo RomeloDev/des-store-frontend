@@ -1,4 +1,4 @@
-import { AirVent, ArrowRight, ArrowUpRight, Bike, Fan, Headphones, Mail, MapPin, Phone, Refrigerator, ShieldCheck, Truck, Tv, WashingMachine } from 'lucide-react'
+import { AirVent, ArrowRight, ArrowUpRight, Bike, Fan, Refrigerator, Truck, Tv, WashingMachine } from 'lucide-react'
 import FeaturedCarousel from '../components/FeaturedCarousel'
 import BrandMarquee from '../components/BrandMarquee'
 import StorefrontFooter from '../components/StorefrontFooter';
@@ -17,13 +17,6 @@ const appliances = [
   { id: 'air-conditioning', name: 'Split-Type Inverter Aircon', brand: 'Panasonic', price: '₱31,445', Icon: AirVent },
   { id: 'laundry', name: 'Top-Load Washer', brand: 'Samsung', price: '₱28,115', Icon: WashingMachine },
   { id: 'tv-audio', name: '55″ 4K Smart TV', brand: 'TCL', price: '₱24,990', Icon: Tv },
-]
-
-const companyLinks = [
-  { label: 'About us', href: 'https://desstrongmotors.com/about-us/' },
-  { label: 'Frequently asked questions', href: 'https://desstrongmotors.com/faq/' },
-  { label: 'Contact us', href: 'https://desstrongmotors.com/contact-us/' },
-  { label: 'Find a branch', href: 'https://desstrongmotors.com/locator/' },
 ]
 
 export default function StorefrontHome() {

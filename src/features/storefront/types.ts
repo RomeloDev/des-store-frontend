@@ -1,6 +1,7 @@
 export interface CategoryLink {
   name: string
   slug: string
+  icon: string | null;
 }
 
 export interface CategoryTreeNode extends CategoryLink {

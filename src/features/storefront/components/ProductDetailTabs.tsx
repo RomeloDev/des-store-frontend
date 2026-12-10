@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Tabs } from '@base-ui/react/tabs'
 import type { SpecificationSection } from '@/features/storefront/types'
 
 interface ProductDetailTabsProps {
@@ -9,48 +9,22 @@ interface ProductDetailTabsProps {
   specifications: SpecificationSection[]
 }
 
-type TabKey = 'description' | 'reviews'
+const tabClass = '-mb-px border-b-2 border-transparent pb-3 text-sm font-semibold text-slate-600 transition-colors hover:text-[#10254c] aria-selected:border-[#1429a6] aria-selected:text-[#10254c] focus-visible:outline-2 focus-visible:outline-[#1429a6]'
 
 export default function ProductDetailTabs({
   productName,
   description,
   specifications,
 }: ProductDetailTabsProps) {
-  const [activeTab, setActiveTab] = useState<TabKey>('description')
-
   return (
     <section aria-label="Product details" className="mt-10 rounded-2xl border border-[#d9e6f2] bg-white p-5 sm:p-8">
-      <div role="tablist" aria-label="Product information tabs" className="flex gap-6 border-b border-[#d9e6f2]">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'description'}
-          onClick={() => setActiveTab('description')}
-          className={`-mb-px border-b-2 pb-3 text-sm font-semibold transition-colors ${
-            activeTab === 'description'
-              ? 'border-[#1429a6] text-[#10254c]'
-              : 'border-transparent text-slate-600 hover:text-[#10254c]'
-          }`}
-        >
-          Description
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'reviews'}
-          onClick={() => setActiveTab('reviews')}
-          className={`-mb-px border-b-2 pb-3 text-sm font-semibold transition-colors ${
-            activeTab === 'reviews'
-              ? 'border-[#1429a6] text-[#10254c]'
-              : 'border-transparent text-slate-600 hover:text-[#10254c]'
-          }`}
-        >
-          Reviews (0)
-        </button>
-      </div>
+      <Tabs.Root defaultValue="description">
+        <Tabs.List aria-label="Product information tabs" activateOnFocus className="flex gap-6 border-b border-[#d9e6f2]">
+          <Tabs.Tab value="description" className={tabClass}>Description</Tabs.Tab>
+          <Tabs.Tab value="reviews" className={tabClass}>Reviews (0)</Tabs.Tab>
+        </Tabs.List>
 
-      {activeTab === 'description' ? (
-        <div role="tabpanel" className="mt-6 space-y-6">
+        <Tabs.Panel value="description" keepMounted className="mt-6 space-y-6">
           <h2 className="text-xl font-bold text-[#10254c]">Description</h2>
           {description && (
             <p className="max-w-3xl text-sm leading-relaxed text-slate-700">{description}</p>
@@ -87,16 +61,16 @@ export default function ProductDetailTabs({
               </p>
             )
           )}
-        </div>
-      ) : (
-        <div role="tabpanel" className="mt-6 space-y-3">
+        </Tabs.Panel>
+
+        <Tabs.Panel value="reviews" keepMounted className="mt-6 space-y-3">
           <h2 className="text-xl font-bold text-[#10254c]">Reviews</h2>
           <p className="text-sm text-slate-600">There are no reviews yet.</p>
           <p className="text-sm text-slate-500">
             Be the first to review &ldquo;{productName}&rdquo; once customer reviews are enabled.
           </p>
-        </div>
-      )}
+        </Tabs.Panel>
+      </Tabs.Root>
     </section>
   )
 }

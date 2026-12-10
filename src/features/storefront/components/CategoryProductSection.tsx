@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useCategoryPagination } from '@/features/storefront/hooks/useCategoryPagination'
 import type { PaginatedResponse, ProductCard } from '@/features/storefront/types'
 import ApplianceProductGrid from './ApplianceProductGrid'
 import PaginationBar from './PaginationBar'
@@ -10,6 +10,7 @@ interface CategoryProductSectionProps {
   title: string
   slug: string
   initialPageData: PaginatedResponse<ProductCard>
+  direct: boolean
   showSeeMore?: boolean
 }
 
@@ -17,30 +18,10 @@ export default function CategoryProductSection({
   title,
   slug,
   initialPageData,
+  direct,
   showSeeMore = false,
 }: CategoryProductSectionProps) {
-  const [pageData, setPageData] = useState<PaginatedResponse<ProductCard>>(initialPageData)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function handlePageChange(nextPage: number) {
-    if (nextPage === pageData.meta.current_page || isLoading) return
-    setIsLoading(true)
-    setError(null)
-
-    try {
-      const response = await fetch(
-        `/api/storefront/categories/${encodeURIComponent(slug)}/products?page=${nextPage}`,
-      )
-      if (!response.ok) throw new Error('Failed to load page')
-      const nextData = (await response.json()) as PaginatedResponse<ProductCard>
-      setPageData(nextData)
-    } catch {
-      setError('Could not load products for that page. Please try again.')
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  const { pageData, isLoading, error, changePage } = useCategoryPagination(slug, initialPageData, direct)
 
   return (
     <section id={slug} aria-labelledby={`${slug}-heading`} className="scroll-mt-24">
@@ -70,7 +51,7 @@ export default function CategoryProductSection({
         currentPage={pageData.meta.current_page}
         lastPage={pageData.meta.last_page}
         isLoading={isLoading}
-        onPageChange={handlePageChange}
+        onPageChange={changePage}
       />
 
       {showSeeMore && (

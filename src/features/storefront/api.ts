@@ -4,21 +4,41 @@ import type {
   PaginatedResponse,
   ProductCard,
   ProductDetail,
+  ProductImage,
 } from './types'
 
 export type CategoryDetail = CategoryLink & { id?: number; children: CategoryLink[] }
 
 const MAX_CATEGORY_DEPTH = 3
 
+function getStorefrontApiUrl() {
+  const baseUrl = process.env.STOREFRONT_API_URL
+  if (!baseUrl) throw new Error('STOREFRONT_API_URL environment variable is not defined')
+  return baseUrl
+}
+
+function resolveProductImage(image: ProductImage): ProductImage {
+  if (!image.path || /^https?:\/\//i.test(image.path)) return image
+
+  const origin = new URL(process.env.NEXT_PUBLIC_STOREFRONT_ORIGIN ?? getStorefrontApiUrl()).origin
+  return { ...image, path: `${origin}/${image.path.replace(/^\/+/, '')}` }
+}
+
+export class StorefrontApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, path: string) {
+    super(`Could not load storefront data: ${path}`)
+    this.status = status
+  }
+}
+
 async function fetchStorefrontRaw<T>(path: string, allowNotFound: true): Promise<T | null>
 async function fetchStorefrontRaw<T>(path: string, allowNotFound?: false): Promise<T>
 async function fetchStorefrontRaw<T>(path: string, allowNotFound = false): Promise<T | null> {
-  const baseUrl = process.env.STOREFRONT_API_URL
-  if (!baseUrl) throw new Error('STOREFRONT_API_URL environment variable is not defined')
-
-  const response = await fetch(`${baseUrl}${path}`, { cache: 'no-store' })
+  const response = await fetch(`${getStorefrontApiUrl()}${path}`, { cache: 'no-store' })
   if (allowNotFound && response.status === 404) return null
-  if (!response.ok) throw new Error(`Could not load storefront data: ${path}`)
+  if (!response.ok) throw new StorefrontApiError(response.status, path)
 
   return (await response.json()) as T
 }
@@ -71,15 +91,30 @@ export async function getCategoryTree(): Promise<CategoryTreeNode[]> {
 export async function getPaginatedProductsByCategory(
   slug: string,
   page = 1,
+  direct = false,
 ): Promise<PaginatedResponse<ProductCard>> {
   const safePage = Number.isInteger(page) && page > 0 ? page : 1
+  const query = `page=${safePage}${direct ? '&direct=1' : ''}`
   const body = await fetchStorefrontRaw<PaginatedResponse<ProductCard>>(
-    `/categories/${encodeURIComponent(slug)}/products?page=${safePage}`,
+    `/categories/${encodeURIComponent(slug)}/products?${query}`,
   )
   return {
-    data: body.data,
+    data: body.data.map((card) => card.image ? { ...card, image: resolveProductImage(card.image) } : card),
     meta: body.meta,
   }
+}
+
+export async function getCategoryProductSections(category: CategoryDetail) {
+  const targets = [
+    { name: category.name, slug: category.slug, direct: category.children.length > 0 },
+    ...category.children.map((child) => ({ ...child, direct: false })),
+  ]
+  const sections = await Promise.all(targets.map(async (target) => ({
+    ...target,
+    initialPageData: await getPaginatedProductsByCategory(target.slug, 1, target.direct),
+  })))
+
+  return sections.filter(({ direct, initialPageData }) => !direct || initialPageData.meta.total > 0)
 }
 
 export async function getProductsByCategory(slug: string): Promise<ProductCard[]> {
@@ -92,5 +127,5 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     `/products/${encodeURIComponent(slug)}`,
     true,
   )
-  return body ? body.data : null
+  return body ? { ...body.data, images: body.data.images.map(resolveProductImage) } : null
 }

@@ -7,7 +7,7 @@ import { getProductAction, getTotalBranchStock } from '@/features/storefront/uti
 
 interface ProductPurchasePanelProps {
   productName: string
-  kind?: ProductKind
+  kind: ProductKind
   branchInventory: BranchInventoryItem[]
 }
 
@@ -19,16 +19,15 @@ export default function ProductPurchasePanel({
   kind,
   branchInventory,
 }: ProductPurchasePanelProps) {
-  const [selectedBranchSlug, setSelectedBranchSlug] = useState<string>(
-    branchInventory[0]?.branch.slug ?? '',
-  )
+  const [selectedBranchSlug, setSelectedBranchSlug] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const action = getProductAction(kind, branchInventory)
-  const totalStock = getTotalBranchStock(branchInventory)
   const selectedBranch = branchInventory.find((row) => row.branch.slug === selectedBranchSlug)
-  const maxQuantity = Math.max(1, selectedBranch?.quantity ?? totalStock ?? 1)
+    ?? branchInventory[0]
+  const action = getProductAction(kind, selectedBranch?.quantity ?? null)
+  const totalStock = getTotalBranchStock(branchInventory)
+  const maxQuantity = selectedBranch?.quantity ?? 0
 
   function updateQuantity(next: number) {
     const clamped = Math.min(maxQuantity, Math.max(1, next))
@@ -64,10 +63,11 @@ export default function ProductPurchasePanel({
           </label>
           <select
             id="branch-inventory-select"
-            value={selectedBranchSlug}
+            value={selectedBranch?.branch.slug ?? ''}
             onChange={(event) => {
               setSelectedBranchSlug(event.target.value)
               setQuantity(1)
+              setNotice(null)
             }}
             className="mt-2 block w-full rounded-lg border border-[#c5d7ea] bg-white px-3 py-2 text-sm text-[#10254c] outline-none focus:border-[#1429a6] focus:ring-2 focus:ring-[#1429a6]/20"
           >

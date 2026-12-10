@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createProduct, updateProduct, deleteProduct } from '@/features/products/api'
 import { adjustStock, filterProducts, getStats, validateProduct } from '@/features/products/utils'
@@ -24,18 +24,24 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
   const [busyId, setBusyId] = useState<number | null>(null)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [addError, setAddError] = useState<string | null>(null)
+  const [editError, setEditError] = useState<string | null>(null)
+  const formSession = useRef(0)
 
   const visibleProducts = filterProducts(initialProducts, category, search)
   const stats = getStats(initialProducts)
 
-  async function run(action: () => Promise<unknown>): Promise<boolean> {
-    setError(null)
+  async function run(
+    action: () => Promise<unknown>,
+    setActionError = setError,
+  ): Promise<boolean> {
+    setActionError(null)
     try {
       await action()
       router.refresh()
       return true
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      setActionError(err instanceof Error ? err.message : 'Something went wrong')
       return false
     }
   }
@@ -43,13 +49,16 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
   async function handleCreate(values: ProductInput): Promise<boolean> {
     const validation = validateProduct(values, initialProducts);
     if (validation !== null) {
-      setError(validation)
+      setAddError(validation)
       return false
     }
+    const session = formSession.current
     setIsSaving(true)
-    const ok = await run(() => createProduct(values))
+    const ok = await run(() => createProduct(values), (message) => {
+      if (session === formSession.current) setAddError(message)
+    })
     setIsSaving(false)
-    return ok
+    return ok && session === formSession.current
   }
 
   async function handleAdjustStock(product: Product, change: number) {
@@ -62,12 +71,16 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
     if (!editingProduct) return false
     const validation = validateProduct(values, initialProducts, editingProduct.id)
     if (validation !== null) {
-      setError(validation)
+      setEditError(validation)
       return false
     }
+    const session = formSession.current
     setIsSaving(true)
-    const ok = await run(() => updateProduct(editingProduct.id, values))
+    const ok = await run(() => updateProduct(editingProduct.id, values), (message) => {
+      if (session === formSession.current) setEditError(message)
+    })
     setIsSaving(false)
+    if (session !== formSession.current) return false
     if (ok) setEditingProduct(null)
     return ok
   }
@@ -117,7 +130,15 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
             onSearchChange={setSearch}
           />
 
-          <Modal title="Add product" triggerLabel="Add product" error={error}>
+          <Modal
+            title="Add product"
+            triggerLabel="Add product"
+            error={addError}
+            onClose={() => {
+              formSession.current += 1
+              setAddError(null)
+            }}
+          >
             {(close) => (
               <ProductForm
                 submitLabel="Add product"
@@ -139,7 +160,11 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
           products={visibleProducts}
           busyId={busyId}
           onAdjustStock={handleAdjustStock}
-          onEdit={setEditingProduct}
+          onEdit={(product) => {
+            formSession.current += 1
+            setEditError(null)
+            setEditingProduct(product)
+          }}
           onDelete={handleDelete}
         />
       </div>
@@ -147,10 +172,11 @@ export default function ProductManager({ initialProducts }: ProductManagerProps)
       {editingProduct && (
         <Modal
           title="Edit product"
-          error={error}
+          error={editError}
           onClose={() => {
+            formSession.current += 1
             setEditingProduct(null)
-            setError(null)
+            setEditError(null)
           }}
         >
           {(close) => (

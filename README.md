@@ -16,6 +16,11 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+Set `STOREFRONT_API_URL` to the Laravel storefront API base, for example
+`http://127.0.0.1:8000/api/v1/storefront` for local development. Relative product image
+paths use that URL's origin. If the Laravel API uses a private URL, set
+`NEXT_PUBLIC_STOREFRONT_ORIGIN` to the public HTTPS origin that serves product images.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { AirVent } from 'lucide-react'
 import type { ProductCard } from '@/features/storefront/types'
-import { formatPeso, resolveStorefrontImageUrl } from '@/features/storefront/utils'
+import { formatPeso } from '@/features/storefront/utils'
 
 interface ApplianceProductGridProps {
   cards: ProductCard[]
@@ -20,7 +20,7 @@ export default function ApplianceProductGrid({
   return (
     <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {cards.map(({ brand, products, image }) => {
-        const imageUrl = resolveStorefrontImageUrl(image?.path)
+        const imageUrl = image?.path
         const isOnSale = Boolean(products.price.on_sale && products.price.compare_at_amount)
 
         return (

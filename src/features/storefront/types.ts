@@ -22,7 +22,7 @@ export interface PaginatedResponse<T> {
   meta: PaginationMeta
 }
 
-export type ProductKind = 'appliance' | 'motorcycle' | 'bajaj'
+export type ProductKind = 'appliance' | 'e_bike' | 'motorcycle' | 'bajaj'
 
 export interface ProductPrice {
   amount: string
@@ -73,10 +73,10 @@ export interface BranchInventoryItem {
 export interface ProductDetail {
   slug: string
   name: string
-  sku?: string | null
-  kind?: ProductKind
-  short_description?: string | null
-  description?: string | null
+  sku: string
+  kind: ProductKind
+  short_description: string | null
+  description: string | null
   specifications: SpecificationSection[]
   price: ProductPrice
   brand: {

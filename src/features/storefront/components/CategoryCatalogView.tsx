@@ -2,9 +2,10 @@ import Link from 'next/link'
 import type { PaginatedResponse, ProductCard } from '@/features/storefront/types'
 import CategoryProductSection from './CategoryProductSection'
 
-export interface CategorySectionData {
+interface CategorySectionData {
   name: string
   slug: string
+  direct: boolean
   initialPageData: PaginatedResponse<ProductCard>
 }
 
@@ -42,7 +43,8 @@ export default function CategoryCatalogView({
               title={section.name}
               slug={section.slug}
               initialPageData={section.initialPageData}
-              showSeeMore={isParentWithChildren}
+              direct={section.direct}
+              showSeeMore={isParentWithChildren && !section.direct}
             />
           ))}
         </div>

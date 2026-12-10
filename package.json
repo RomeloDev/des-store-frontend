@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test tests/storefront.test.mjs",
     "api": "json-server --watch db.json --port 4000"
   },
   "dependencies": {

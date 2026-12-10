@@ -2,10 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import StorefrontPageHeader from '@/app/(storefront)/_components/StorefrontPageHeader'
-import { getCategory, getPaginatedProductsByCategory } from '@/features/storefront/api'
-import CategoryCatalogView, {
-  type CategorySectionData,
-} from '@/features/storefront/components/CategoryCatalogView'
+import { getCategory, getCategoryProductSections } from '@/features/storefront/api'
+import CategoryCatalogView from '@/features/storefront/components/CategoryCatalogView'
 import StorefrontFooter from '@/features/storefront/components/StorefrontFooter'
 
 interface CategoryPageProps {
@@ -35,17 +33,7 @@ async function CategoryCatalogLoader({ params }: CategoryPageProps) {
   }
 
   const isParentWithChildren = category.children.length > 0
-  const targets = isParentWithChildren
-    ? category.children
-    : [{ name: category.name, slug: category.slug }]
-
-  const sections: CategorySectionData[] = await Promise.all(
-    targets.map(async (target) => ({
-      name: target.name,
-      slug: target.slug,
-      initialPageData: await getPaginatedProductsByCategory(target.slug, 1),
-    })),
-  )
+  const sections = await getCategoryProductSections(category)
 
   return (
     <CategoryCatalogView

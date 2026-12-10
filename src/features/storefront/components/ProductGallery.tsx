@@ -4,7 +4,6 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { AirVent } from 'lucide-react'
 import type { ProductImage } from '@/features/storefront/types'
-import { resolveStorefrontImageUrl } from '@/features/storefront/utils'
 
 interface ProductGalleryProps {
   productName: string
@@ -21,7 +20,7 @@ export default function ProductGallery({
 }: ProductGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const activeImage = images[selectedIndex] ?? images[0] ?? null
-  const activeUrl = resolveStorefrontImageUrl(activeImage?.path)
+  const activeUrl = activeImage?.path
 
   return (
     <div className="flex flex-col gap-3">
@@ -55,7 +54,7 @@ export default function ProductGallery({
       {images.length > 1 && (
         <ul aria-label="Product thumbnails" className="flex flex-wrap gap-2">
           {images.map((img, index) => {
-            const thumbUrl = resolveStorefrontImageUrl(img.path)
+            const thumbUrl = img.path
             const isSelected = index === selectedIndex
 
             return (

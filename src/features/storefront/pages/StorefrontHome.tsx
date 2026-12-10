@@ -4,11 +4,11 @@ import BrandMarquee from '../components/BrandMarquee'
 import StorefrontFooter from '../components/StorefrontFooter';
 
 const collections = [
-  { label: 'Appliances', id: 'appliances', Icon: Refrigerator },
-  { label: 'Air conditioning', id: 'air-conditioning', Icon: AirVent },
-  { label: 'Laundry', id: 'laundry', Icon: WashingMachine },
-  { label: 'TV & audio', id: 'tv-audio', Icon: Tv },
-  { label: 'Motorcycles', id: 'motorcycles', Icon: Bike },
+  { label: 'Appliances', id: 'appliances', Icon: Refrigerator, link: '/categories/appliances' },
+  { label: 'Air conditioning', id: 'air-conditioning', Icon: AirVent, link: '/categories/air-conditioning' },
+  { label: 'Laundry', id: 'laundry', Icon: WashingMachine, link: '/categories/laundry' },
+  { label: 'TV & audio', id: 'tv-audio', Icon: Tv, },
+  { label: 'Motorcycles', id: 'motorcycles', Icon: Bike, link: '/categories/motorcycle' },
   { label: 'Bajaj', id: 'bajaj', Icon: Truck },
 ]
 
@@ -33,9 +33,9 @@ export default function StorefrontHome({ featured }: StorefrontHomeProps) {
         <section aria-labelledby="category-title" className="mt-11">
           <h2 id="category-title" className="text-2xl font-bold tracking-tight">Shop by category</h2>
           <ul className="mt-4 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 lg:grid-cols-6">
-            {collections.map(({ label, id, Icon }) => (
+            {collections.map(({ label, id, Icon, link }) => (
               <li key={id}>
-                <a href={`#${id}`} className="group flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-[#d9e6f2] bg-white p-3 text-center text-sm font-semibold hover:border-[#9ab8dd] hover:bg-[#f8fbff]">
+                <a href={link} className="group flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-[#d9e6f2] bg-white p-3 text-center text-sm font-semibold hover:border-[#9ab8dd] hover:bg-[#f8fbff]">
                   <Icon aria-hidden="true" className="size-9 text-[#315c91] transition-transform group-hover:-translate-y-0.5" strokeWidth={1.5} />
                   {label}
                 </a>

@@ -1,5 +1,5 @@
-import { AirVent, ArrowRight, ArrowUpRight, Bike, Fan, Refrigerator, Truck, Tv, WashingMachine } from 'lucide-react'
-import FeaturedCarousel from '../components/FeaturedCarousel'
+import { AirVent, ArrowRight, Bike, Fan, Refrigerator, Truck, Tv, WashingMachine } from 'lucide-react'
+import type { ReactNode } from 'react'
 import BrandMarquee from '../components/BrandMarquee'
 import StorefrontFooter from '../components/StorefrontFooter';
 
@@ -19,19 +19,16 @@ const appliances = [
   { id: 'tv-audio', name: '55″ 4K Smart TV', brand: 'TCL', price: '₱24,990', Icon: Tv },
 ]
 
-export default function StorefrontHome() {
+interface StorefrontHomeProps {
+  featured: ReactNode
+}
+
+export default function StorefrontHome({ featured }: StorefrontHomeProps) {
   return (
     <div className="bg-[#eef5fb] text-[#10254c]">
       <main id="main-content" className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-8 sm:pt-9">
-        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <FeaturedCarousel />
-          <aside className="relative isolate flex min-h-56 flex-col justify-end overflow-hidden rounded-3xl bg-[#d9ebfe] p-6 sm:p-8">
-            <Truck aria-hidden="true" strokeWidth={1} className="absolute -right-8 top-2 -z-10 size-56 -rotate-12 text-[#215a9c]/20" />
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#244b79]">Bajaj three-wheelers</p>
-            <h2 className="mt-2 max-w-[13ch] text-3xl font-bold leading-tight tracking-tight">Ready for your next trip.</h2>
-            <a href="#bajaj" className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold hover:bg-[#f1f7ff]">Explore Bajaj <ArrowUpRight aria-hidden="true" className="size-4" /></a>
-          </aside>
-        </div>
+        <h1 className="sr-only">DES Strong Motors</h1>
+        {featured}
 
         <section aria-labelledby="category-title" className="mt-11">
           <h2 id="category-title" className="text-2xl font-bold tracking-tight">Shop by category</h2>

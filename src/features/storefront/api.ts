@@ -1,6 +1,7 @@
 import type {
   CategoryLink,
   CategoryTreeNode,
+  HomepageSlideGroups,
   PaginatedResponse,
   ProductCard,
   ProductDetail,
@@ -128,4 +129,10 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     true,
   )
   return body ? { ...body.data, images: body.data.images.map(resolveProductImage) } : null
+}
+
+export async function getHomepageSlides(): Promise<HomepageSlideGroups> {
+  const { data } = await fetchStorefrontRaw<{ data: HomepageSlideGroups }>('/homepage-slides');
+
+  return data;
 }

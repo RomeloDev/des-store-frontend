@@ -95,3 +95,16 @@ export interface ProductAction {
   type: 'checkout' | 'sold-out' | 'inquiry'
   label: string
 }
+
+export interface HomepageSlide {
+  id: number;
+  title: string;
+  image_url: string;
+  alt_text: string | null;
+  link_url: string;
+}
+
+export interface HomepageSlideGroups {
+  wide: HomepageSlide[];
+  square: HomepageSlide[];
+}

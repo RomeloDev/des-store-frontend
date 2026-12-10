@@ -157,8 +157,7 @@ contacted.
 
 - [ ] Add a staff-only CMS for homepage promotions. Staff can create, edit,
   reorder, preview, publish, and unpublish slides.
-- [ ] Read published promotions from Laravel on the homepage. Keep drafts in the
-  staff CMS.
+- [x] Read published promotions from Laravel on the homepage.
 - [ ] Extend the CMS to manage featured products, category highlights, and company
   information once promotion editing works end to end.
 

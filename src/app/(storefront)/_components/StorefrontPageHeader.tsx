@@ -1,14 +1,16 @@
 import { Suspense } from 'react'
-import { cacheLife } from 'next/cache'
+import { cacheLife, cacheTag } from 'next/cache'
 import { connection } from 'next/server'
 import StorefrontHeader from '@/features/storefront/components/StorefrontHeader'
 import StorefrontNav from '@/features/storefront/components/StorefrontNav'
 import { getCategoryTree } from '@/features/storefront/api'
 import type { CategoryTreeNode } from '@/features/storefront/types'
+import CategoryAutoRefresh from '@/features/storefront/components/CategoryAutoRefresh';
 
 async function getCachedCategoryTree() {
   'use cache'
   cacheLife({ stale: 30, revalidate: 60, expire: 300 })
+  cacheTag('categories')
   return getCategoryTree()
 }
 
@@ -34,21 +36,24 @@ async function StorefrontNavLoader() {
 
 export default function StorefrontPageHeader() {
   return (
-    <StorefrontHeader
-      categoryNav={
-        <Suspense
-          fallback={
-            <p
-              role="status"
-              className="grid min-h-[46px] place-items-center bg-[var(--header-red)] text-sm text-white"
-            >
-              Loading categories…
-            </p>
-          }
-        >
-          <StorefrontNavLoader />
-        </Suspense>
-      }
-    />
+    <>
+      <CategoryAutoRefresh intervalMs={60_000} />
+      <StorefrontHeader
+        categoryNav={
+          <Suspense
+            fallback={
+              <p
+                role="status"
+                className="grid min-h-[46px] place-items-center bg-[var(--header-red)] text-sm text-white"
+              >
+                Loading categories…
+              </p>
+            }
+          >
+            <StorefrontNavLoader />
+          </Suspense>
+        }
+      />
+    </>
   )
 }

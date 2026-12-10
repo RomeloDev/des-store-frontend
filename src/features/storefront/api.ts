@@ -46,7 +46,7 @@ async function fetchStorefrontRaw<T>(path: string, allowNotFound = false): Promi
 
 export async function getTopLevelCategories(): Promise<CategoryLink[]> {
   const body = await fetchStorefrontRaw<{ data: CategoryLink[] }>('/categories')
-  return body.data
+  return body.data.map((category) => ({ ...category, icon: category.icon ?? null }))
 }
 
 export async function getCategory(slug: string): Promise<CategoryDetail | null> {
@@ -75,6 +75,7 @@ async function resolveCategoryNode(
 
   return {
     ...category,
+    icon: detail?.icon ?? category.icon ?? null,
     href,
     children,
   }
@@ -87,6 +88,24 @@ async function resolveCategoryNode(
 export async function getCategoryTree(): Promise<CategoryTreeNode[]> {
   const topLevel = await getTopLevelCategories()
   return Promise.all(topLevel.map((category) => resolveCategoryNode(category, 0)))
+}
+
+/**
+ * Download a category SVG icon and inline it as a data URL.
+ * CSS masks cannot load the icon directly because storage responses lack CORS headers.
+ */
+export async function getCategoryIconDataUrl(iconUrl: string): Promise<string | null> {
+  try {
+    const response = await fetch(iconUrl, { cache: 'no-store' })
+    if (!response.ok) return null
+
+    const svg = await response.text()
+    if (!svg.trimStart().startsWith('<svg')) return null
+
+    return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+  } catch {
+    return null
+  }
 }
 
 export async function getPaginatedProductsByCategory(

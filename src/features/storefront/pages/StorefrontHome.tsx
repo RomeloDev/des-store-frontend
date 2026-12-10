@@ -1,16 +1,12 @@
-import { AirVent, ArrowRight, Bike, Fan, Refrigerator, Truck, Tv, WashingMachine } from 'lucide-react'
+import { AirVent, ArrowRight, Bike, Fan, Truck, Tv, WashingMachine } from 'lucide-react'
+import { Suspense } from 'react'
 import type { ReactNode } from 'react'
+import { cacheLife, cacheTag } from 'next/cache'
+import { connection } from 'next/server'
+import { getCategoryIconDataUrl, getCategoryTree } from '../api'
+import type { CategoryTreeNode } from '../types'
 import BrandMarquee from '../components/BrandMarquee'
 import StorefrontFooter from '../components/StorefrontFooter';
-
-const collections = [
-  { label: 'Appliances', id: 'appliances', Icon: Refrigerator, link: '/categories/appliances' },
-  { label: 'Air conditioning', id: 'air-conditioning', Icon: AirVent, link: '/categories/air-conditioning' },
-  { label: 'Laundry', id: 'laundry', Icon: WashingMachine, link: '/categories/laundry' },
-  { label: 'TV & audio', id: 'tv-audio', Icon: Tv, },
-  { label: 'Motorcycles', id: 'motorcycles', Icon: Bike, link: '/categories/motorcycle' },
-  { label: 'Bajaj', id: 'bajaj', Icon: Truck },
-]
 
 const appliances = [
   { id: 'fans', name: '16″ Stand Fan', brand: 'Panasonic', price: '₱2,279', Icon: Fan },
@@ -18,6 +14,77 @@ const appliances = [
   { id: 'laundry', name: 'Top-Load Washer', brand: 'Samsung', price: '₱28,115', Icon: WashingMachine },
   { id: 'tv-audio', name: '55″ 4K Smart TV', brand: 'TCL', price: '₱24,990', Icon: Tv },
 ]
+
+/** Keep only categories that have an icon, at any depth of the tree. */
+function collectIconCategories(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
+  return nodes.flatMap((node) => [
+    ...(node.icon ? [node] : []),
+    ...collectIconCategories(node.children),
+  ])
+}
+
+async function getCachedCategoryLinks() {
+  'use cache'
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 })
+  cacheTag('categories')
+
+  const categories = collectIconCategories(await getCategoryTree())
+  return Promise.all(
+    categories.map(async (category) => ({
+      ...category,
+      icon: category.icon ? await getCategoryIconDataUrl(category.icon) : null,
+    })),
+  )
+}
+
+function CategoryGridSkeleton() {
+  return (
+    <ul aria-hidden="true" className="mt-4 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 lg:grid-cols-6">
+      {Array.from({ length: 6 }, (_, index) => (
+        <li key={index} className="min-h-28 animate-pulse rounded-2xl border border-[#d9e6f2] bg-white" />
+      ))}
+    </ul>
+  )
+}
+
+async function CategoryGrid() {
+  await connection()
+
+  let categories: CategoryTreeNode[]
+
+  try {
+    categories = await getCachedCategoryLinks()
+  } catch {
+    return (
+      <p
+        role="status"
+        className="mt-4 rounded-2xl border border-[#d9e6f2] bg-white p-4 text-center text-sm text-slate-600"
+      >
+        Categories are temporarily unavailable
+      </p>
+    )
+  }
+
+  const visibleCategories = categories.filter((category) => category.icon)
+  if (visibleCategories.length === 0) return null
+
+  return (
+    <ul className="mt-4 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 lg:grid-cols-6">
+      {visibleCategories.map(({ name, slug, icon, href }) => (
+        <li key={slug}>
+          <a href={href} className="group flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-[#d9e6f2] bg-white p-3 text-center text-sm font-semibold hover:border-[#9ab8dd] hover:bg-[#f8fbff]">
+            <span
+              aria-hidden="true"
+              className="size-9 bg-[#315c91] transition-transform group-hover:-translate-y-0.5 [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+              style={{ maskImage: `url("${icon}")`, WebkitMaskImage: `url("${icon}")` }}
+            />
+            {name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 interface StorefrontHomeProps {
   featured: ReactNode
@@ -32,16 +99,9 @@ export default function StorefrontHome({ featured }: StorefrontHomeProps) {
 
         <section aria-labelledby="category-title" className="mt-11">
           <h2 id="category-title" className="text-2xl font-bold tracking-tight">Shop by category</h2>
-          <ul className="mt-4 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 lg:grid-cols-6">
-            {collections.map(({ label, id, Icon, link }) => (
-              <li key={id}>
-                <a href={link} className="group flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border border-[#d9e6f2] bg-white p-3 text-center text-sm font-semibold hover:border-[#9ab8dd] hover:bg-[#f8fbff]">
-                  <Icon aria-hidden="true" className="size-9 text-[#315c91] transition-transform group-hover:-translate-y-0.5" strokeWidth={1.5} />
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<CategoryGridSkeleton />}>
+            <CategoryGrid />
+          </Suspense>
         </section>
 
         <BrandMarquee />

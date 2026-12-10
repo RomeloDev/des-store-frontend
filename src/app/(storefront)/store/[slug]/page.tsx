@@ -33,9 +33,7 @@ async function ProductDetailLoader({ params }: StoreProductPageProps) {
   }
 
   const categoryCards = await getProductsByCategory(product.category.slug).catch(() => [])
-  const relatedProducts = categoryCards
-    .filter((card) => card.products.slug !== product.slug)
-    .slice(0, 5)
+  const relatedProducts = categoryCards.filter((card) => card.products.slug !== product.slug)
 
   return <ProductDetailView product={product} relatedProducts={relatedProducts} />
 }

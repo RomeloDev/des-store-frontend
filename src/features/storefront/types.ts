@@ -94,5 +94,4 @@ export interface ProductDetail {
 export interface ProductAction {
   type: 'checkout' | 'sold-out' | 'inquiry'
   label: string
-  canPurchase: boolean
 }

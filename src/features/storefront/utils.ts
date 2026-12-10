@@ -21,7 +21,6 @@ export function getProductAction(
     return {
       type: 'inquiry',
       label: 'Inquire about this model',
-      canPurchase: false,
     }
   }
 
@@ -29,14 +28,12 @@ export function getProductAction(
     return {
       type: 'checkout',
       label: 'Add to cart',
-      canPurchase: true,
     }
   }
 
   return {
     type: 'sold-out',
     label: selectedBranchStock === null ? 'Check branch availability' : 'Sold out',
-    canPurchase: false,
   }
 }
 

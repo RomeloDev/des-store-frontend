@@ -7,7 +7,7 @@ import { getCategoryTree } from '@/features/storefront/api'
 import type { CategoryTreeNode } from '@/features/storefront/types'
 import CategoryAutoRefresh from '@/features/storefront/components/CategoryAutoRefresh';
 
-async function getCachedCategoryTree() {
+export async function getCachedCategoryTree() {
   'use cache'
   cacheLife({ stale: 30, revalidate: 60, expire: 300 })
   cacheTag('categories')

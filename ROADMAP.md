@@ -43,6 +43,7 @@ inquiry without changing stock.
 - [x] Load top-level navigation and the Appliances submenu from Laravel.
 - [x] Show Window Type and Split Type in the Air Conditioning submenu.
 - [x] Load Air Conditioning product cards on the Appliances page from Laravel.
+- [x] Show the latest published products from Laravel by main category on the homepage.
 - [x] Make the current Inventory page available at `/inventory`.
 
 - [ ] Define a storefront product that builds on the existing Product type with

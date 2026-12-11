@@ -109,3 +109,12 @@ export interface HomepageSlideGroups {
   wide: HomepageSlide[];
   square: HomepageSlide[];
 }
+
+export interface FeaturedProductSection {
+  category: {
+    name: string;
+    slug: string;
+  }
+
+  products: ProductCard[];
+}

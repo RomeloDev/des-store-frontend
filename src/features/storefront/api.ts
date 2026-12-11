@@ -1,6 +1,7 @@
 import type {
   CategoryLink,
   CategoryTreeNode,
+  FeaturedProductSection,
   HomepageSlideGroups,
   PaginatedResponse,
   ProductCard,
@@ -154,4 +155,17 @@ export async function getHomepageSlides(): Promise<HomepageSlideGroups> {
   const { data } = await fetchStorefrontRaw<{ data: HomepageSlideGroups }>('/homepage-slides');
 
   return data;
+}
+
+export async function getFeaturedProducts(): Promise<FeaturedProductSection[]> {
+  const { data } = await fetchStorefrontRaw<{ data: FeaturedProductSection[] }>(
+    '/featured-products',
+  );
+
+  return data.map((section) => ({
+    ...section,
+    products: section.products.map((card) => 
+      card.image ? { ...card, image: resolveProductImage(card.image) } : card,
+    ),
+  }));
 }

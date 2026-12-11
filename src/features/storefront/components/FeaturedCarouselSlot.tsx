@@ -3,8 +3,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Pause, Play } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '@/components/ui/carousel'
 import type { HomepageSlide, HomepageSlideGroups } from '@/features/storefront/types'
 
@@ -34,15 +32,14 @@ export default function FeaturedCarouselSlot({
   const multipleSlides = slides.length > 1
   const maxWidth = isWide ? 'max-w-4xl' : sharesRow ? 'max-w-md lg:max-w-none' : 'max-w-md'
   const [api, setApi] = useState<CarouselApi>()
-  const [playPreference, setPlayPreference] = useState<boolean | null>(null)
+  const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
   const prefersReducedMotion = useSyncExternalStore(
     subscribeToMotionPreference,
     () => window.matchMedia(reducedMotionQuery).matches,
     () => false,
   )
-  const autoplay = multipleSlides && (playPreference ?? !prefersReducedMotion)
-  const isRotating = autoplay && !isHovered
+  const isRotating = multipleSlides && !prefersReducedMotion && !isHovered && !hasKeyboardFocus
 
   useEffect(() => {
     if (!api || !isRotating) return
@@ -52,8 +49,8 @@ export default function FeaturedCarouselSlot({
     function scheduleNextSlide() {
       window.clearTimeout(timer)
       timer = window.setTimeout(() => {
-        if (carousel.canScrollNext()) carousel.scrollNext(prefersReducedMotion)
-        else carousel.scrollTo(0, prefersReducedMotion)
+        if (carousel.canScrollNext()) carousel.scrollNext()
+        else carousel.scrollTo(0)
       }, autoplayDelay)
     }
 
@@ -63,7 +60,7 @@ export default function FeaturedCarouselSlot({
       window.clearTimeout(timer)
       carousel.off('select', scheduleNextSlide).off('reInit', scheduleNextSlide)
     }
-  }, [api, isRotating, prefersReducedMotion])
+  }, [api, isRotating])
 
   return (
     <Carousel
@@ -74,25 +71,14 @@ export default function FeaturedCarouselSlot({
         if (event.pointerType === 'mouse') setIsHovered(true)
       }}
       onPointerLeave={() => setIsHovered(false)}
-      onFocusCapture={(event) => {
-        if (event.target.matches(':focus-visible') && !event.currentTarget.contains(event.relatedTarget)) {
-          setPlayPreference(false)
+      onFocusCapture={(event) => setHasKeyboardFocus(event.target.matches(':focus-visible'))}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setHasKeyboardFocus(false)
         }
       }}
       className={`mx-auto w-full min-w-0 overflow-hidden rounded-2xl border border-[#d9e6f2] bg-white ${maxWidth}`}
     >
-      {/* {multipleSlides && (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label={autoplay ? 'Pause slideshow' : 'Play slideshow'}
-          onClick={() => setPlayPreference(!autoplay)}
-          className="absolute right-3 bottom-3 z-10 size-10 rounded-full bg-white/95"
-        >
-          {autoplay ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-        </Button>
-      )} */}
       <CarouselContent className="ml-0 touch-pan-y" aria-live={isRotating ? 'off' : 'polite'}>
         {slides.map((slide, index) => (
           <CarouselItem key={slide.id} className="pl-0" aria-label={`${index + 1} of ${slides.length}`}>

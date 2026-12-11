@@ -88,6 +88,7 @@ export default function ProductDetailView({ product, relatedProducts, reviews }:
 
         <ProductDetailTabs
           productName={product.name}
+          productSlug={product.slug}
           description={product.description ?? product.short_description}
           specifications={product.specifications}
           reviews={reviews}

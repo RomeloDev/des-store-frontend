@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { io } from 'next/cache'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import StorefrontPageHeader from '@/app/(storefront)/_components/StorefrontPageHeader'
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: StoreProductPageProps): Promi
 }
 
 async function ProductDetailLoader({ params }: StoreProductPageProps) {
+  await io()
   const { slug } = await params
   const product = await getProductBySlug(slug)
   if (!product) {

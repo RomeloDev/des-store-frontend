@@ -2,9 +2,11 @@
 
 import { Tabs } from '@base-ui/react/tabs'
 import type { ProductReview, SpecificationSection } from '@/features/storefront/types'
+import ProductReviewForm from './ProductReviewForm'
 
 interface ProductDetailTabsProps {
   productName: string
+  productSlug: string
   description?: string | null
   specifications: SpecificationSection[]
   reviews: ProductReview[] | null
@@ -14,6 +16,7 @@ const tabClass = '-mb-px border-b-2 border-transparent pb-3 text-sm font-semibol
 
 export default function ProductDetailTabs({
   productName,
+  productSlug,
   description,
   specifications,
   reviews,
@@ -88,6 +91,7 @@ export default function ProductDetailTabs({
               ))}
             </ul>
           )}
+          <ProductReviewForm key={productSlug} productSlug={productSlug} />
         </Tabs.Panel>
       </Tabs.Root>
     </section>

@@ -20,6 +20,15 @@ function getStorefrontApiUrl() {
   return baseUrl
 }
 
+export function postProductReview(slug: string, payload: unknown): Promise<Response> {
+  return fetch(`${getStorefrontApiUrl()}/products/${encodeURIComponent(slug)}/reviews`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    cache: 'no-store',
+  })
+}
+
 function resolveProductImage(image: ProductImage): ProductImage {
   if (!image.path || /^https?:\/\//i.test(image.path)) return image
 

@@ -15,8 +15,80 @@ const { getProductAction } = await import('../src/features/storefront/utils.ts')
 const { getCategoryProductSections, getPaginatedProductsByCategory, getProductBySlug } = await import('../src/features/storefront/api.ts')
 const { fetchCategoryProductPage } = await import('../src/features/storefront/hooks/useCategoryPagination.ts')
 const { GET } = await import('../src/app/api/storefront/categories/[slug]/products/route.ts')
+const { POST } = await import('../src/app/api/storefront/products/[slug]/reviews/route.ts')
 
 process.env.STOREFRONT_API_URL = 'http://storefront.test'
+
+test('review submissions forward Laravel success, validation, and rate-limit responses', async (t) => {
+  const payload = { rating: 5, content: 'Easy to set up.', reviewer_name: null, reviewer_email: 'reviewer@example.test' }
+  const validation = { message: 'Check the review fields.', errors: { reviewer_email: ['Enter a valid email address.'] } }
+  const context = { params: Promise.resolve({ slug: 'sharp-demo' }) }
+  let status = 201
+  const upstream = t.mock.method(globalThis, 'fetch', (url, options) => {
+    assert.equal(url, 'http://storefront.test/products/sharp-demo/reviews')
+    assert.equal(options.method, 'POST')
+    assert.equal(options.headers.Accept, 'application/json')
+    assert.deepEqual(JSON.parse(options.body), payload)
+    return Response.json(status === 422 ? validation : { data: { id: 1 } }, {
+      status,
+      headers: status === 429 ? { 'Retry-After': '42' } : undefined,
+    })
+  })
+  const request = () => new Request('http://next.test/api/storefront/products/sharp-demo/reviews', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+  const created = await POST(request(), context)
+  assert.equal(created.status, 201)
+  assert.deepEqual(await created.json(), { data: { id: 1 } })
+
+  status = 422
+  const invalid = await POST(request(), context)
+  assert.equal(invalid.status, 422)
+  assert.deepEqual(await invalid.json(), validation)
+
+  status = 429
+  const limited = await POST(request(), context)
+  assert.equal(limited.status, 429)
+  assert.equal(limited.headers.get('retry-after'), '42')
+
+  status = 500
+  const failed = await POST(request(), context)
+  assert.equal(failed.status, 502)
+  assert.deepEqual(await failed.json(), { message: 'Could not submit the review. Please try again.' })
+
+  const badJson = new Request('http://next.test/api/storefront/products/sharp-demo/reviews', {
+    method: 'POST',
+    body: 'not JSON',
+  })
+  assert.equal((await POST(badJson, context)).status, 400)
+  assert.equal(upstream.mock.callCount(), 4)
+})
+
+test('review submission logs use safe error categories and return the generic 502', async (t) => {
+  const log = t.mock.method(console, 'error', () => {})
+  const context = { params: Promise.resolve({ slug: 'sharp-demo' }) }
+  let invalidJson = false
+  t.mock.method(globalThis, 'fetch', () => {
+    if (invalidJson) return new Response('Private review content', { status: 201 })
+    throw new TypeError('Could not deliver to reviewer@example.test')
+  })
+
+  for (const reason of ['upstream_request_failed', 'invalid_upstream_json']) {
+    const request = new Request('http://next.test/api/storefront/products/sharp-demo/reviews', {
+      method: 'POST',
+      body: JSON.stringify({ content: 'Private review content', reviewer_name: 'Private name' }),
+    })
+    const response = await POST(request, context)
+    assert.equal(response.status, 502)
+    assert.deepEqual(await response.json(), { message: 'Could not submit the review. Please try again.' })
+    assert.deepEqual(log.mock.calls.at(-1).arguments, ['[storefront] Review submission failed', { reason }])
+    invalidJson = true
+  }
+
+  assert.equal(log.mock.callCount(), 2)
+})
 
 test('vehicles allow inquiries with zero stock or unknown availability', () => {
   for (const kind of ['motorcycle', 'bajaj', 'e_bike']) {

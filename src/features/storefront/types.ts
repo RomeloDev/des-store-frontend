@@ -118,3 +118,12 @@ export interface FeaturedProductSection {
 
   products: ProductCard[];
 }
+
+export interface ProductReview {
+  id: number;
+  product_id: number;
+  rating: number;
+  content: string;
+  reviewer_name: string | null;
+  created_at: string | null;
+}

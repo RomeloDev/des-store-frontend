@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { AlertCircle } from 'lucide-react'
-import type { ProductCard, ProductDetail } from '@/features/storefront/types'
+import type { ProductCard, ProductDetail, ProductReview } from '@/features/storefront/types'
 import { formatPeso } from '@/features/storefront/utils'
 import ApplianceProductGrid from './ApplianceProductGrid'
 import ProductDetailTabs from './ProductDetailTabs'
@@ -10,9 +10,10 @@ import ProductPurchasePanel from './ProductPurchasePanel'
 interface ProductDetailViewProps {
   product: ProductDetail
   relatedProducts: ProductCard[]
+  reviews: ProductReview[] | null
 }
 
-export default function ProductDetailView({ product, relatedProducts }: ProductDetailViewProps) {
+export default function ProductDetailView({ product, relatedProducts, reviews }: ProductDetailViewProps) {
   const isOnSale = Boolean(product.price.on_sale && product.price.compare_at_amount)
 
   return (
@@ -89,6 +90,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
           productName={product.name}
           description={product.description ?? product.short_description}
           specifications={product.specifications}
+          reviews={reviews}
         />
 
         {relatedProducts.length > 0 && (

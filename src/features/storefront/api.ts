@@ -7,6 +7,7 @@ import type {
   ProductCard,
   ProductDetail,
   ProductImage,
+  ProductReview,
 } from './types'
 
 export type CategoryDetail = CategoryLink & { id?: number; children: CategoryLink[] }
@@ -168,4 +169,12 @@ export async function getFeaturedProducts(): Promise<FeaturedProductSection[]> {
       card.image ? { ...card, image: resolveProductImage(card.image) } : card,
     ),
   }));
+}
+
+export async function getProductReviews(slug: string): Promise<ProductReview[]> {
+  const  { data } = await fetchStorefrontRaw<{ data: ProductReview[] }>(
+    `/products/${encodeURIComponent(slug)}/reviews`,
+  );
+
+  return data;
 }

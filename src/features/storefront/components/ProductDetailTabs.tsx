@@ -1,12 +1,13 @@
 'use client'
 
 import { Tabs } from '@base-ui/react/tabs'
-import type { SpecificationSection } from '@/features/storefront/types'
+import type { ProductReview, SpecificationSection } from '@/features/storefront/types'
 
 interface ProductDetailTabsProps {
   productName: string
   description?: string | null
   specifications: SpecificationSection[]
+  reviews: ProductReview[] | null
 }
 
 const tabClass = '-mb-px border-b-2 border-transparent pb-3 text-sm font-semibold text-slate-600 transition-colors hover:text-[#10254c] aria-selected:border-[#1429a6] aria-selected:text-[#10254c] focus-visible:outline-2 focus-visible:outline-[#1429a6]'
@@ -15,13 +16,16 @@ export default function ProductDetailTabs({
   productName,
   description,
   specifications,
+  reviews,
 }: ProductDetailTabsProps) {
   return (
     <section aria-label="Product details" className="mt-10 rounded-2xl border border-[#d9e6f2] bg-white p-5 sm:p-8">
       <Tabs.Root defaultValue="description">
         <Tabs.List aria-label="Product information tabs" activateOnFocus className="flex gap-6 border-b border-[#d9e6f2]">
           <Tabs.Tab value="description" className={tabClass}>Description</Tabs.Tab>
-          <Tabs.Tab value="reviews" className={tabClass}>Reviews (0)</Tabs.Tab>
+          <Tabs.Tab value="reviews" className={tabClass}>
+            {reviews === null ? 'Reviews' : `Reviews (${reviews.length})`}
+          </Tabs.Tab>
         </Tabs.List>
 
         <Tabs.Panel value="description" keepMounted className="mt-6 space-y-6">
@@ -65,10 +69,25 @@ export default function ProductDetailTabs({
 
         <Tabs.Panel value="reviews" keepMounted className="mt-6 space-y-3">
           <h2 className="text-xl font-bold text-[#10254c]">Reviews</h2>
-          <p className="text-sm text-slate-600">There are no reviews yet.</p>
-          <p className="text-sm text-slate-500">
-            Be the first to review &ldquo;{productName}&rdquo; once customer reviews are enabled.
-          </p>
+          {reviews === null ? (
+            <p className="text-sm text-slate-600">Reviews are temporarily unavailable.</p>
+          ) : reviews.length === 0 ? (
+            <p className="text-sm text-slate-600">There are no reviews yet.</p>
+          ) : (
+            <ul className="divide-y divide-[#d9e6f2]">
+              {reviews.map((review) => (
+                <li key={review.id} className="space-y-2 py-4">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <p className="font-semibold text-[#10254c]">{review.reviewer_name?.trim() || 'Anonymous'}</p>
+                    <p className="text-sm text-slate-600">{review.rating} out of 5 stars</p>
+                  </div>
+                  <p className="text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-slate-700">
+                    {review.content}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </Tabs.Panel>
       </Tabs.Root>
     </section>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import StorefrontPageHeader from '@/app/(storefront)/_components/StorefrontPageHeader'
-import { getProductBySlug, getProductsByCategory } from '@/features/storefront/api'
+import { getProductBySlug, getProductReviews, getProductsByCategory } from '@/features/storefront/api'
 import ProductDetailView from '@/features/storefront/components/ProductDetailView'
 import StorefrontFooter from '@/features/storefront/components/StorefrontFooter'
 
@@ -27,15 +27,17 @@ export async function generateMetadata({ params }: StoreProductPageProps): Promi
 async function ProductDetailLoader({ params }: StoreProductPageProps) {
   const { slug } = await params
   const product = await getProductBySlug(slug)
-
   if (!product) {
     notFound()
   }
 
-  const categoryCards = await getProductsByCategory(product.category.slug).catch(() => [])
+  const [categoryCards, reviews] = await Promise.all([
+    getProductsByCategory(product.category.slug).catch(() => []),
+    getProductReviews(product.slug).catch(() => null),
+  ])
   const relatedProducts = categoryCards.filter((card) => card.products.slug !== product.slug)
 
-  return <ProductDetailView product={product} relatedProducts={relatedProducts} />
+  return <ProductDetailView product={product} relatedProducts={relatedProducts} reviews={reviews} />
 }
 
 export default function StoreProductPage({ params }: StoreProductPageProps) {

@@ -12,6 +12,7 @@ interface StoreProductPageProps {
 }
 
 export async function generateMetadata({ params }: StoreProductPageProps): Promise<Metadata> {
+  await io()
   const { slug } = await params
   const product = await getProductBySlug(slug).catch(() => null)
 

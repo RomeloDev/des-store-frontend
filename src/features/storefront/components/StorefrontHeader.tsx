@@ -5,11 +5,12 @@ import type { ReactNode } from 'react'
 
 interface StorefrontHeaderProps {
   categoryNav: ReactNode
+  actions?: ReactNode
 }
 
 const installmentUrl = 'https://desstrongmotors.com/application-form/'
 
-export default function StorefrontHeader({ categoryNav }: StorefrontHeaderProps) {
+export default function StorefrontHeader({ categoryNav, actions }: StorefrontHeaderProps) {
   return (
     <>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
@@ -35,6 +36,7 @@ export default function StorefrontHeader({ categoryNav }: StorefrontHeaderProps)
                 <ClipboardList aria-hidden="true" className="size-4 shrink-0" />
                 <span className="max-w-20 sm:max-w-none">Apply for installment</span>
               </a>
+              {actions}
             </div>
           </div>
         </div>

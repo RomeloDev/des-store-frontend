@@ -80,6 +80,7 @@ export default function ProductDetailView({ product, relatedProducts, reviews }:
 
             <ProductPurchasePanel
               productName={product.name}
+              productSlug={product.slug}
               kind={product.kind}
               branchInventory={product.branch_inventory}
             />

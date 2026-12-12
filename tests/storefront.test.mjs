@@ -19,6 +19,18 @@ const { POST } = await import('../src/app/api/storefront/products/[slug]/reviews
 
 process.env.STOREFRONT_API_URL = 'http://storefront.test'
 
+test('panel navigation shows only the sections listed in the account permissions', async () => {
+  const { visiblePanelSections } = await import('../src/features/panel/navigation.ts')
+  const paths = (permissions) => visiblePanelSections(permissions).map((section) => section.path)
+
+  assert.deepEqual(paths(['orders.view', 'orders.update', 'inventory.manage']), ['orders', 'inventory'])
+  assert.deepEqual(paths(['cms.slides.view', 'cms.slides.publish']), ['cms/slides'])
+  assert.deepEqual(paths(['orders.view', 'inventory.manage', 'cms.slides.view', 'users.manage']), [
+    'orders', 'inventory', 'cms/slides', 'admin/users',
+  ])
+  assert.deepEqual(paths(['orders.update', 'unknown.permission']), [])
+})
+
 test('review submissions forward Laravel success, validation, and rate-limit responses', async (t) => {
   const payload = { rating: 5, content: 'Easy to set up.', reviewer_name: null, reviewer_email: 'reviewer@example.test' }
   const validation = { message: 'Check the review fields.', errors: { reviewer_email: ['Enter a valid email address.'] } }

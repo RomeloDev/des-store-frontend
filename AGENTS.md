@@ -142,3 +142,22 @@ features that do not exist yet.
 - Files and folders use kebab-case or the existing PascalCase for components; keep one
   component per file with a default export.
 - Move files with `git mv` so history is kept.
+
+## Design System & UI Guidelines (Strict)
+
+Follow a clean, minimal, modern SaaS aesthetic (inspired by Linear, Vercel, and Stripe).
+
+### Color Usage Rules (60-30-10 Rule)
+- **60% Canvas & Surfaces:** Use `#FFFFFF` for cards/topbars and `#F5F5F5` (or `#F8FAFC`) for the main page background. Never paint the entire sidebar or top navbar solid `#0033A0`.
+- **30% Structure & Typography:** Use `#333333` for primary headings/text, `#64748B` for secondary descriptions, and subtle `1px solid #E2E8F0` borders instead of heavy drop shadows.
+- **10% Brand & Accents:**
+  - **Primary (`#0033A0`):** Use sparingly for active navigation states (soft tinted background `bg-[#0033A0]/8` with `#0033A0` text/icon), active tabs, and focus rings.
+  - **CTA (`#FF6600`):** Reserve strictly for primary action buttons (e.g., "Create", "Save", "Add"). Do NOT use solid orange buttons on every card in a grid.
+  - **Secondary (`#FFD700`):** Use only for small highlights, warning/pending status badges, or thin accent details—never as a large solid button or tab background.
+
+### Layout, Navigation & RBAC UX
+- **Shell:** Use a clean light sidebar (`w-64 bg-white border-r border-slate-200`) with a white header so company logos (`smct new.png` and `DSM-Logo.jpg`) render cleanly without artificial background boxes.
+- **Sidebar Grouping:** Group permitted routes from `/panel/me` into clean, uppercase micro-headers (`text-xs font-semibold uppercase tracking-wider text-slate-400`), such as *Operations*, *Storefront*, and *Administration*.
+- **User & Role Context:** Display the user's name alongside a subtle RBAC role badge (`Admin`, `Staff`, `Content Creator`) in the top header.
+- **Dashboard Overview:** Avoid large, empty decorative hero banners. Use a compact page header (`Welcome back, [Name]`) followed by clean, scannable cards with subtle hover states (`hover:border-slate-300 transition-colors`).
+- **Typography:** Apply `Quicksand` with clean hierarchy (`font-bold` for headings, `font-medium` for nav/labels, `font-normal` for body) and generous whitespace (`p-6` / `gap-6`).

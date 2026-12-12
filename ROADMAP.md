@@ -79,17 +79,20 @@ Try it by changing a product's price or stock in Inventory and checking the Stor
 
 ### 3. Build the appliance cart
 
-- [ ] Add a product, list cart items, change a quantity, and remove an item. Those are
+- [x] Add a product, list cart items, change a quantity, and remove an item. Those are
   the same four CRUD operations you already know.
-- [ ] Allow only in-stock appliances in the cart. Keep the inquiry action available
+- [x] Require an in-stock branch for appliances. Keep the inquiry action available
   for motorcycles and Bajaj models.
-- [ ] Show the subtotal and prevent checkout with an empty cart. Start with cart
-  state in the browser.
+- [x] Share the cart between the drawer and cart page using a guest cookie and a Laravel cart.
+- [x] Show the subtotal, apply or remove a fixed-amount coupon, and prevent checkout
+  with an empty or unavailable cart.
 
 Try it by adding the same product twice. It should appear on one line with quantity
 two. Leaving a cart open leaves the available stock unchanged.
 
 ### 4. Move product data and staff access to Laravel
+
+- [x] Add the shared panel shell with team sign-in and a permission-based sidebar.
 
 - [ ] Replace json-server for product reads and writes and apply product validation
   in Laravel.
@@ -104,14 +107,14 @@ archive a product. [Laravel authorization guide](https://laravel.com/docs/13.x/a
 
 ### 5. Create appliance orders at checkout
 
-- [ ] Collect the buyer's name, phone number, and delivery address. Show a reference
+- [x] Collect the buyer's name, phone number, and delivery address. Show a reference
   number after the order is saved.
-- [ ] Have Laravel accept appliance items only and check current prices and stock
+- [x] Have Laravel accept appliance items only and check current prices and stock
   before saving. Show shoppers a message if the price or availability changed
   while the item was in their cart.
-- [ ] Create the order, save each line's purchase price, and deduct stock in one
+- [x] Create the order, save each line's purchase price, and deduct stock in one
   database transaction. A transaction lets these changes succeed or fail together.
-- [ ] Disable the submit button while saving and make a repeated checkout submission
+- [x] Disable the submit button while saving and make a repeated checkout submission
   return the same order rather than create a second one.
 
 Try it with one unit left and two shoppers trying to order it. Only one order

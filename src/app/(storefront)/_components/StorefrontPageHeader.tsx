@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import { cacheLife, cacheTag } from 'next/cache'
 import { connection } from 'next/server'
+import CartButton from '@/features/cart/components/CartButton'
+import CartDrawer from '@/features/cart/components/CartDrawer'
 import StorefrontHeader from '@/features/storefront/components/StorefrontHeader'
 import StorefrontNav from '@/features/storefront/components/StorefrontNav'
 import { getCategoryTree } from '@/features/storefront/api'
@@ -39,6 +41,7 @@ export default function StorefrontPageHeader() {
     <>
       <CategoryAutoRefresh intervalMs={60_000} />
       <StorefrontHeader
+        actions={<CartButton />}
         categoryNav={
           <Suspense
             fallback={
@@ -54,6 +57,7 @@ export default function StorefrontPageHeader() {
           </Suspense>
         }
       />
+      <CartDrawer />
     </>
   )
 }

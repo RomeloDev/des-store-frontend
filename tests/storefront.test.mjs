@@ -31,6 +31,22 @@ test('panel navigation shows only the sections listed in the account permissions
   assert.deepEqual(paths(['orders.update', 'unknown.permission']), [])
 })
 
+test('panel orders use safe page numbers and render Laravel UTC timestamps in Manila time', async () => {
+  const { parseOrderPage, panelOrdersHref, formatPanelOrderDate, isPanelOrdersPage } =
+    await import('../src/features/panel/orders.ts')
+
+  for (const value of [undefined, '0', '-1', '2.5', '2e1', ['2', '3'], '9007199254740992']) {
+    assert.equal(parseOrderPage(value), 1)
+  }
+  assert.equal(panelOrdersHref(parseOrderPage('2')), '/panel/orders?page=2')
+  assert.equal(panelOrdersHref(1), '/panel/orders')
+  const placed = formatPanelOrderDate('2026-01-01 20:15:00')
+  assert.equal(placed.dateTime, '2026-01-01T20:15:00.000Z')
+  assert.match(placed.label, /Jan 2, 2026/)
+  assert.equal(isPanelOrdersPage({ data: [], current_page: 1, last_page: 1, total: 0, from: null, to: null }), true)
+  assert.equal(isPanelOrdersPage({ data: [], current_page: 1, last_page: 0, total: 0, from: null, to: null }), false)
+})
+
 test('review submissions forward Laravel success, validation, and rate-limit responses', async (t) => {
   const payload = { rating: 5, content: 'Easy to set up.', reviewer_name: null, reviewer_email: 'reviewer@example.test' }
   const validation = { message: 'Check the review fields.', errors: { reviewer_email: ['Enter a valid email address.'] } }

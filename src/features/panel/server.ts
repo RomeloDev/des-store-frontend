@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { headers } from 'next/headers'
+import { isPanelOrdersPage, type PanelOrdersPage } from '@/features/panel/orders'
 
 export interface PanelUser {
   name: string
@@ -53,6 +54,28 @@ export const readPanelSession = cache(async (): Promise<PanelSession> => {
   }
   return { status: 'unavailable' }
 })
+
+type PanelOrdersResult =
+  | { status: 'ok'; page: PanelOrdersPage }
+  | { status: 'guest' | 'forbidden' | 'unavailable' }
+
+export async function readPanelOrders(page: number): Promise<PanelOrdersResult> {
+  const cookie = (await headers()).get('cookie')
+  if (!cookie) return { status: 'guest' }
+
+  try {
+    const response = await sendToLaravel(`/api/v1/panel/orders?page=${page}`, new Headers({ cookie }))
+    if (response.status === 401) return { status: 'guest' }
+    if (response.status === 403) return { status: 'forbidden' }
+    if (response.ok) {
+      const body: unknown = await response.json()
+      if (isPanelOrdersPage(body)) return { status: 'ok', page: body }
+    }
+  } catch {
+    // Show a retry state without exposing the upstream response.
+  }
+  return { status: 'unavailable' }
+}
 
 const actions = {
   'csrf-cookie': '/sanctum/csrf-cookie',

@@ -21,7 +21,7 @@ inquiry without changing stock.
 | `/cart` | Shoppers | Review appliances, change quantities, and remove items. |
 | `/checkout` | Shoppers | Enter delivery details, place a cash-on-delivery appliance order, and see its reference number. |
 | `/inventory` | Staff | List, add, edit, and archive products. Sell or restock units and see low-stock products. |
-| `/orders` | Staff | List orders, view order details, and mark pending orders fulfilled or canceled. |
+| `/panel/orders` | Staff and admins | List orders, view order details, and mark pending orders fulfilled or canceled. |
 | `/inquiries` | Staff | Read and follow up on motorcycle and Bajaj inquiries. |
 | `/cms` | Staff | Manage and publish homepage content. |
 
@@ -122,8 +122,8 @@ should succeed. [Laravel transaction guide](https://laravel.com/docs/13.x/databa
 
 ### 6. Finish the staff Orders page
 
-- [ ] List orders, filter by status, and open an order to see its items and delivery
-  details.
+- [x] List paginated orders for staff and admins.
+- [ ] Filter by status and open an order to see its items and delivery details.
 - [ ] Allow staff to move a **Pending** order to **Fulfilled** or **Canceled**. A
   pending order already counted against stock. Fulfilling it leaves stock as-is.
   Canceling it restores the ordered quantities once.

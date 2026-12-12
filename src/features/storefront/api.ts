@@ -1,3 +1,4 @@
+import { io } from 'next/cache.js'
 import type {
   CategoryLink,
   CategoryTreeNode,
@@ -162,12 +163,14 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
 }
 
 export async function getHomepageSlides(): Promise<HomepageSlideGroups> {
+  await io()
   const { data } = await fetchStorefrontRaw<{ data: HomepageSlideGroups }>('/homepage-slides');
 
   return data;
 }
 
 export async function getFeaturedProducts(): Promise<FeaturedProductSection[]> {
+  await io()
   const { data } = await fetchStorefrontRaw<{ data: FeaturedProductSection[] }>(
     '/featured-products',
   );

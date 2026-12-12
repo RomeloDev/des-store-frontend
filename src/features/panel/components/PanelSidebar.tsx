@@ -59,10 +59,10 @@ export default function PanelSidebar({ sections }: PanelSidebarProps) {
             <ul className="space-y-0.5">
               {items.map((section) => {
                 const href = `/panel/${section.path}`
-                const active = pathname === href
+                const current = pathname === href ? 'page' : pathname.startsWith(`${href}/`) ? 'location' : undefined
                 return (
                   <li key={section.id}>
-                    <Link href={href} prefetch={false} onClick={closeLinkDrawer} className={linkStyle(active)} aria-current={active ? 'page' : undefined}>
+                    <Link href={href} prefetch={false} onClick={closeLinkDrawer} className={linkStyle(current !== undefined)} aria-current={current}>
                       <PanelSectionIcon section={section.id} className="size-[18px] shrink-0" />
                       {section.label}
                     </Link>

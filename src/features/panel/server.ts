@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { headers } from 'next/headers'
-import { isPanelOrdersPage, type PanelOrdersPage } from '@/features/panel/orders'
+import { isPanelOrderDetail, isPanelOrdersPage, type PanelOrderDetail, type PanelOrdersPage } from '@/features/panel/orders'
 
 export interface PanelUser {
   name: string
@@ -55,26 +55,41 @@ export const readPanelSession = cache(async (): Promise<PanelSession> => {
   return { status: 'unavailable' }
 })
 
-type PanelOrdersResult =
-  | { status: 'ok'; page: PanelOrdersPage }
-  | { status: 'guest' | 'forbidden' | 'unavailable' }
+type PanelOrderResult<T> =
+  | { status: 'ok'; data: T }
+  | { status: 'guest' | 'forbidden' | 'not-found' | 'unavailable' }
 
-export async function readPanelOrders(page: number): Promise<PanelOrdersResult> {
+async function readPanelOrderResource<T>(path: string, parse: (body: unknown) => T | null): Promise<PanelOrderResult<T>> {
   const cookie = (await headers()).get('cookie')
   if (!cookie) return { status: 'guest' }
 
   try {
-    const response = await sendToLaravel(`/api/v1/panel/orders?page=${page}`, new Headers({ cookie }))
+    const response = await sendToLaravel(path, new Headers({ cookie }))
     if (response.status === 401) return { status: 'guest' }
     if (response.status === 403) return { status: 'forbidden' }
+    if (response.status === 404) return { status: 'not-found' }
     if (response.ok) {
-      const body: unknown = await response.json()
-      if (isPanelOrdersPage(body)) return { status: 'ok', page: body }
+      const data = parse(await response.json())
+      if (data !== null) return { status: 'ok', data }
     }
   } catch {
     // Show a retry state without exposing the upstream response.
   }
   return { status: 'unavailable' }
+}
+
+export function readPanelOrders(page: number) {
+  return readPanelOrderResource<PanelOrdersPage>(
+    `/api/v1/panel/orders?page=${page}`,
+    (body) => isPanelOrdersPage(body) ? body : null,
+  )
+}
+
+export function readPanelOrderDetail(reference: string) {
+  return readPanelOrderResource<PanelOrderDetail>(`/api/v1/panel/orders/${encodeURIComponent(reference)}`, (body) => {
+    const detail = typeof body === 'object' && body !== null && 'data' in body ? body.data : null
+    return isPanelOrderDetail(detail) ? detail : null
+  })
 }
 
 const actions = {

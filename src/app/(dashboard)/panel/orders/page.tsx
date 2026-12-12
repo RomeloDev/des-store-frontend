@@ -34,9 +34,9 @@ async function OrdersLoader({ searchParams }: PanelOrdersPageProps) {
       </form>
     )
   }
-  if (page > result.page.last_page) redirect(panelOrdersHref(result.page.last_page))
+  if (page > result.data.last_page) redirect(panelOrdersHref(result.data.last_page))
 
-  return <PanelOrdersView page={result.page} />
+  return <PanelOrdersView page={result.data} />
 }
 
 export default function OrdersPage({ searchParams }: PanelOrdersPageProps) {

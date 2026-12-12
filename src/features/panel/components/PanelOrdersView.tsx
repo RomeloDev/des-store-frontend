@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { formatPanelOrderDate, formatPanelOrderTotal, panelOrdersHref, type PanelOrdersPage } from '@/features/panel/orders'
+import PanelOrderStatus from '@/features/panel/components/PanelOrderStatus'
+import { formatPanelOrderDate, formatPanelOrderTotal, panelOrderDetailHref, panelOrdersHref, type PanelOrdersPage } from '@/features/panel/orders'
 
 interface PanelOrdersViewProps {
   page: PanelOrdersPage
@@ -36,12 +37,16 @@ export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
               const placed = formatPanelOrderDate(order.created_at)
               return (
                 <tr key={order.reference}>
-                  <th scope="row" className="whitespace-nowrap px-5 py-3.5 font-semibold">{order.reference}</th>
+                  <th scope="row" className="whitespace-nowrap px-5 py-3.5 font-semibold">
+                    <Link href={panelOrderDetailHref(order.reference, page.current_page)} prefetch={false}
+                      aria-label={`View order ${order.reference}`}
+                      className="rounded-sm text-[#0033A0] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033A0]">
+                      {order.reference}
+                    </Link>
+                  </th>
                   <td className="px-5 py-3.5">{order.branch_name}</td>
                   <td className="px-5 py-3.5">
-                    <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${order.status === 'pending' ? 'bg-[#FFD700]/15 text-[#725600]' : 'bg-slate-100 text-slate-600'}`}>
-                      {order.status.replaceAll('_', ' ')}
-                    </span>
+                    <PanelOrderStatus status={order.status} />
                   </td>
                   <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums">{formatPanelOrderTotal(order.total_centavos)}</td>
                   <td className="whitespace-nowrap px-5 py-3.5 text-[#64748B]">

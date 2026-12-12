@@ -123,7 +123,8 @@ should succeed. [Laravel transaction guide](https://laravel.com/docs/13.x/databa
 ### 6. Finish the staff Orders page
 
 - [x] List paginated orders for staff and admins.
-- [ ] Filter by status and open an order to see its items and delivery details.
+- [x] Open an order to see its saved items and delivery details.
+- [ ] Filter orders by status.
 - [ ] Allow staff to move a **Pending** order to **Fulfilled** or **Canceled**. A
   pending order already counted against stock. Fulfilling it leaves stock as-is.
   Canceling it restores the ordered quantities once.

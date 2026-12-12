@@ -8,6 +8,23 @@ export interface PanelOrder {
   created_at: string
 }
 
+export interface PanelOrderItem {
+  name: string
+  quantity: number
+  unit_price_centavos: number
+  subtotal_centavos: number
+}
+
+export interface PanelOrderDetail {
+  reference: string
+  branch_name: string
+  status: string
+  customer_name: string
+  phone: string
+  delivery_address: string
+  items: PanelOrderItem[]
+}
+
 export interface PanelOrdersPage {
   data: PanelOrder[]
   current_page: number
@@ -25,6 +42,15 @@ export function parseOrderPage(value: string | string[] | undefined) {
 
 export function panelOrdersHref(page: number) {
   return page === 1 ? '/panel/orders' : `/panel/orders?page=${page}`
+}
+
+export function panelOrderDetailHref(reference: string, page: number) {
+  const path = `/panel/orders/${encodeURIComponent(reference)}`
+  return page === 1 ? path : `${path}?page=${page}`
+}
+
+export function isPanelOrderReference(reference: string) {
+  return /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i.test(reference)
 }
 
 export function formatPanelOrderTotal(centavos: number) {
@@ -65,5 +91,21 @@ export function isPanelOrdersPage(value: unknown): value is PanelOrdersPage {
     && Number.isSafeInteger(page.total) && (page.total ?? -1) >= 0
     && (page.from === null || Number.isSafeInteger(page.from))
     && (page.to === null || Number.isSafeInteger(page.to))
+}
+
+function isPanelOrderItem(value: unknown): value is PanelOrderItem {
+  if (typeof value !== 'object' || value === null) return false
+  const item = value as Partial<PanelOrderItem>
+  return typeof item.name === 'string' && Number.isSafeInteger(item.quantity)
+    && Number.isSafeInteger(item.unit_price_centavos) && Number.isSafeInteger(item.subtotal_centavos)
+}
+
+export function isPanelOrderDetail(value: unknown): value is PanelOrderDetail {
+  if (typeof value !== 'object' || value === null) return false
+  const order = value as Partial<PanelOrderDetail>
+  return typeof order.reference === 'string' && typeof order.branch_name === 'string'
+    && typeof order.status === 'string' && typeof order.customer_name === 'string'
+    && typeof order.phone === 'string' && typeof order.delivery_address === 'string'
+    && Array.isArray(order.items) && order.items.every(isPanelOrderItem)
 }
 

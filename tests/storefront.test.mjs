@@ -47,6 +47,24 @@ test('panel orders use safe page numbers and render Laravel UTC timestamps in Ma
   assert.equal(isPanelOrdersPage({ data: [], current_page: 1, last_page: 0, total: 0, from: null, to: null }), false)
 })
 
+test('panel order details keep the originating page and accept saved numeric line prices', async () => {
+  const { panelOrderDetailHref, isPanelOrderReference, isPanelOrderDetail } =
+    await import('../src/features/panel/orders.ts')
+  const reference = '01K00000000000000000000000'
+  const line = { name: 'Appliance', quantity: 2, unit_price_centavos: 62500, subtotal_centavos: 125000 }
+  const detail = {
+    reference, branch_name: 'Cebu', status: 'pending',
+    customer_name: 'Test Shopper', phone: '09000000000', delivery_address: 'Fixture address', items: [line],
+  }
+
+  assert.equal(isPanelOrderReference(reference), true)
+  assert.equal(isPanelOrderReference('../orders'), false)
+  assert.equal(panelOrderDetailHref(reference, 1), `/panel/orders/${reference}`)
+  assert.equal(panelOrderDetailHref(reference, 2), `/panel/orders/${reference}?page=2`)
+  assert.equal(isPanelOrderDetail(detail), true)
+  assert.equal(isPanelOrderDetail({ ...detail, items: [{ ...line, unit_price_centavos: '62500' }] }), false)
+})
+
 test('review submissions forward Laravel success, validation, and rate-limit responses', async (t) => {
   const payload = { rating: 5, content: 'Easy to set up.', reviewer_name: null, reviewer_email: 'reviewer@example.test' }
   const validation = { message: 'Check the review fields.', errors: { reviewer_email: ['Enter a valid email address.'] } }

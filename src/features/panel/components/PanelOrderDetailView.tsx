@@ -59,11 +59,11 @@ export default function PanelOrderDetailView({ order }: PanelOrderDetailViewProp
             </div>
             <div>
               <dt className="font-medium text-[#64748B]">Delivery address</dt>
-              <dd className="mt-1 whitespace-pre-line wrap-anywhere">{order.delivery_address}</dd>
+              <dd className="mt-1 whitespace-pre-line wrap-anywhere font-semibold">{order.delivery_address}</dd>
             </div>
             <div>
               <dt className="font-medium text-[#64748B]">Branch</dt>
-              <dd className="mt-1 wrap-anywhere">{order.branch_name}</dd>
+              <dd className="mt-1 wrap-anywhere font-semibold">{order.branch_name}</dd>
             </div>
           </dl>
         </section>

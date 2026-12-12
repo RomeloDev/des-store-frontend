@@ -30,6 +30,9 @@ export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
               <th scope="col" className="px-5 py-3.5 font-semibold">Status</th>
               <th scope="col" className="px-5 py-3.5 text-right font-semibold">Total</th>
               <th scope="col" className="px-5 py-3.5 font-semibold">Placed at (PHT)</th>
+              <th scope="col" className="px-5 py-3.5 font-semibold">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E2E8F0]">
@@ -51,6 +54,13 @@ export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
                   <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums">{formatPanelOrderTotal(order.total_centavos)}</td>
                   <td className="whitespace-nowrap px-5 py-3.5 text-[#64748B]">
                     {placed.dateTime ? <time dateTime={placed.dateTime}>{placed.label}</time> : placed.label}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <Link href={panelOrderDetailHref(order.reference, page.current_page)} prefetch={false}
+                      aria-label={`View order ${order.reference}`}
+                      className="rounded-sm text-[#0033A0] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033A0]">
+                      View
+                    </Link>
                   </td>
                 </tr>
               )

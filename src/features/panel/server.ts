@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { headers } from 'next/headers'
-import { isPanelOrderDetail, isPanelOrdersPage, panelOrdersApiPath, type PanelOrderDetail, type PanelOrdersPage, type PanelOrderStatusFilter } from '@/features/panel/orders'
+import { isPanelOrderDetail, isPanelOrderReference, isPanelOrdersPage, panelOrdersApiPath, type PanelOrderDetail, type PanelOrdersPage, type PanelOrderStatusFilter } from '@/features/panel/orders'
 
 export interface PanelUser {
   name: string
@@ -100,34 +100,71 @@ const actions = {
 
 const privateHeaders = { 'cache-control': 'private, no-store' }
 
-export async function forwardPanelAuth(request: Request, action: keyof typeof actions) {
+function hasSamePanelOrigin(request: Request) {
   const url = new URL(request.url)
   const protocol = request.headers.get('x-forwarded-proto') === 'https' ? 'https:' : url.protocol
   const host = request.headers.get('host') ?? url.host
-  if (action !== 'csrf-cookie' && request.headers.get('origin') !== `${protocol}//${host}`) {
+  return request.headers.get('origin') === `${protocol}//${host}`
+}
+
+function panelMutationHeaders(request: Request) {
+  const forwarded = new Headers()
+  for (const name of ['cookie', 'x-xsrf-token', 'content-type']) {
+    const value = request.headers.get(name)
+    if (value) forwarded.set(name, value)
+  }
+  return forwarded
+}
+
+function panelMutationResponseHeaders(upstream: Response) {
+  const responseHeaders = new Headers(privateHeaders)
+  for (const cookie of upstream.headers.getSetCookie()) {
+    // Scope Laravel's cookies to the host serving the panel.
+    responseHeaders.append('set-cookie', cookie.replace(/;\s*Domain=[^;]+/i, ''))
+  }
+  const retryAfter = upstream.headers.get('retry-after')
+  if (retryAfter) responseHeaders.set('retry-after', retryAfter)
+  return responseHeaders
+}
+
+export async function forwardPanelAuth(request: Request, action: keyof typeof actions) {
+  if (action !== 'csrf-cookie' && !hasSamePanelOrigin(request)) {
     return Response.json({ message: 'This request is not allowed.' }, { status: 403, headers: privateHeaders })
   }
 
   try {
-    const upstreamHeaders = new Headers()
-    for (const name of ['cookie', 'x-xsrf-token', 'content-type']) {
-      const value = request.headers.get(name)
-      if (value) upstreamHeaders.set(name, value)
-    }
     const body = action === 'login' ? await request.text() : undefined
-    const upstream = await sendToLaravel(actions[action], upstreamHeaders, request.method, body)
-    const responseHeaders = new Headers(privateHeaders)
-    for (const cookie of upstream.headers.getSetCookie()) {
-      // Scope Laravel's cookies to the host serving the panel.
-      responseHeaders.append('set-cookie', cookie.replace(/;\s*Domain=[^;]+/i, ''))
-    }
+    const upstream = await sendToLaravel(actions[action], panelMutationHeaders(request), request.method, body)
     if ([204, 401, 419, 422, 429].includes(upstream.status)) {
-      const retryAfter = upstream.headers.get('retry-after')
-      if (retryAfter) responseHeaders.set('retry-after', retryAfter)
-      return new Response(null, { status: upstream.status, headers: responseHeaders })
+      return new Response(null, { status: upstream.status, headers: panelMutationResponseHeaders(upstream) })
     }
   } catch {
     // Avoid exposing Laravel responses to the browser.
   }
   return Response.json({ message: 'The panel sign-in service is unavailable.' }, { status: 502, headers: privateHeaders })
+}
+
+export async function forwardPanelFulfillment(request: Request, reference: string) {
+  if (!hasSamePanelOrigin(request)) return new Response(null, { status: 403, headers: privateHeaders })
+  if (!isPanelOrderReference(reference)) return new Response(null, { status: 404, headers: privateHeaders })
+
+  try {
+    const forwarded = panelMutationHeaders(request)
+    forwarded.set('content-type', 'application/json')
+    const upstream = await sendToLaravel(
+      `/api/v1/panel/orders/${encodeURIComponent(reference)}/status`,
+      forwarded,
+      'PATCH',
+      JSON.stringify({ status: 'fulfilled' }),
+    )
+    if (upstream.status === 200 || [401, 403, 404, 409, 419, 422, 429].includes(upstream.status)) {
+      return new Response(null, {
+        status: upstream.status === 200 ? 204 : upstream.status,
+        headers: panelMutationResponseHeaders(upstream),
+      })
+    }
+  } catch {
+    // Return a generic failure to the panel.
+  }
+  return new Response(null, { status: 502, headers: privateHeaders })
 }

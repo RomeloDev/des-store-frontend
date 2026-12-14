@@ -16,6 +16,8 @@ export interface PanelInventoryPage {
   total: number
 }
 
+export const maxInventoryQuantity = 2147483647
+
 function isPositiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }

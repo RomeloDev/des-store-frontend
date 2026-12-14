@@ -21,7 +21,7 @@ inquiry without changing stock.
 | `/cart` | Shoppers | Review appliances, change quantities, and remove items. |
 | `/checkout` | Shoppers | Enter delivery details, place a cash-on-delivery appliance order, and see its reference number. |
 | `/inventory` | Staff | List, add, edit, and archive products. Sell or restock units and see low-stock products. |
-| `/panel/inventory` | Staff and admins | View live stock by branch and page through inventory records. |
+| `/panel/inventory` | Staff and admins | View live stock by branch, page through inventory records, and adjust quantities. |
 | `/panel/orders` | Staff and admins | List orders, view order details, and mark pending orders fulfilled or canceled. |
 | `/inquiries` | Staff | Read and follow up on motorcycle and Bajaj inquiries. |
 | `/cms` | Staff | Manage and publish homepage content. |
@@ -139,7 +139,7 @@ fulfill it, and confirm stock does not go down a second time.
 ### 7. Build staff Inventory
 
 - [x] List live Laravel inventory in the staff panel with a branch filter and pagination.
-- [ ] Let staff adjust quantities and detect when stock has changed since they opened the form.
+- [x] Let staff adjust quantities and detect when the current count differs from the one they opened the form with.
 
 ### 8. Add vehicle inquiries
 

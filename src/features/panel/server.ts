@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { headers } from 'next/headers'
-import { isPanelInventoryPage, panelInventoryHref, type PanelInventoryPage } from '@/features/panel/inventory'
+import { isPanelInventoryPage, panelInventoryHref, parseInventoryQueryNumber, type PanelInventoryPage } from '@/features/panel/inventory'
 import { isPanelOrderDetail, isPanelOrderReference, isPanelOrdersPage, panelOrdersApiPath, type PanelOrderDetail, type PanelOrdersPage, type PanelOrderStatusFilter } from '@/features/panel/orders'
 
 export interface PanelUser {
@@ -161,20 +161,27 @@ export function forwardPanelCancellation(request: Request, reference: string) {
   return forwardPanelOrderStatus(request, reference, 'canceled')
 }
 
-async function forwardPanelOrderStatus(request: Request, reference: string, status: 'fulfilled' | 'canceled') {
+function forwardPanelOrderStatus(request: Request, reference: string, status: 'fulfilled' | 'canceled') {
   if (!hasSamePanelOrigin(request)) return new Response(null, { status: 403, headers: privateHeaders })
   if (!isPanelOrderReference(reference)) return new Response(null, { status: 404, headers: privateHeaders })
 
+  return forwardPanelPatch(request, `/api/v1/panel/orders/${encodeURIComponent(reference)}/status`, JSON.stringify({ status }))
+}
+
+export function forwardPanelInventoryAdjustment(request: Request, inventory: string) {
+  if (!hasSamePanelOrigin(request)) return new Response(null, { status: 403, headers: privateHeaders })
+  const id = parseInventoryQueryNumber(inventory)
+  if (id === undefined) return new Response(null, { status: 404, headers: privateHeaders })
+
+  return forwardPanelPatch(request, `/api/v1/panel/inventory/${id}`)
+}
+
+async function forwardPanelPatch(request: Request, path: string, body?: string) {
   try {
     const forwarded = panelMutationHeaders(request)
     forwarded.set('content-type', 'application/json')
-    const upstream = await sendToLaravel(
-      `/api/v1/panel/orders/${encodeURIComponent(reference)}/status`,
-      forwarded,
-      'PATCH',
-      JSON.stringify({ status }),
-    )
-    if (upstream.status === 200 || [401, 403, 404, 409, 419, 422, 429].includes(upstream.status)) {
+    const upstream = await sendToLaravel(path, forwarded, 'PATCH', body ?? await request.text())
+    if ([200, 204, 401, 403, 404, 409, 419, 422, 429].includes(upstream.status)) {
       return new Response(null, {
         status: upstream.status === 200 ? 204 : upstream.status,
         headers: panelMutationResponseHeaders(upstream),

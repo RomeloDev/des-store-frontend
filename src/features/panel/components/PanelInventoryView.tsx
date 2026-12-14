@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import PanelAdjustStockButton from '@/features/panel/components/PanelAdjustStockButton'
 import { panelInventoryHref, type PanelInventoryPage } from '@/features/panel/inventory'
 
 interface PanelInventoryViewProps {
@@ -22,12 +23,13 @@ export default function PanelInventoryView({ page, branch }: PanelInventoryViewP
     <div className="rounded-xl border border-[#E2E8F0] bg-white">
       <div role="region" aria-label="Branch inventory" tabIndex={0}
         className="overflow-x-auto rounded-t-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033A0]">
-        <table className="w-full min-w-[28rem] text-left text-sm">
+        <table className="w-full min-w-[34rem] text-left text-sm">
           <thead className="border-b border-[#E2E8F0] bg-slate-50 text-[#64748B]">
             <tr>
               <th scope="col" className="px-5 py-3.5 font-semibold">Product</th>
               <th scope="col" className="px-5 py-3.5 font-semibold">Branch</th>
               <th scope="col" className="whitespace-nowrap px-5 py-3.5 text-right font-semibold">In stock</th>
+              <th scope="col" className="px-5 py-3.5 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E2E8F0]">
@@ -44,6 +46,10 @@ export default function PanelInventoryView({ page, branch }: PanelInventoryViewP
                   )}
                 </td>
                 <td className="px-5 py-3.5 text-right font-semibold tabular-nums">{row.quantity}</td>
+                <td className="px-5 py-3.5 text-right">
+                  <PanelAdjustStockButton key={row.quantity} id={row.id} productName={row.product_name}
+                    branchName={row.branch_name} quantity={row.quantity} />
+                </td>
               </tr>
             ))}
           </tbody>

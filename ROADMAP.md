@@ -127,7 +127,7 @@ should succeed. [Laravel transaction guide](https://laravel.com/docs/13.x/databa
 - [x] Filter orders by status.
 - [x] Allow staff with permission to fulfill a **Pending** order. Checkout has
   already deducted stock, so fulfillment leaves it as-is.
-- [ ] Allow staff to cancel a **Pending** order and restore its stock once.
+- [x] Allow staff to cancel a **Pending** order and restore its stock once.
 - [ ] Verify the full flow on desktop and mobile, including sold-out products, failed
   checkout, and cancellation.
 

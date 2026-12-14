@@ -144,7 +144,15 @@ export async function forwardPanelAuth(request: Request, action: keyof typeof ac
   return Response.json({ message: 'The panel sign-in service is unavailable.' }, { status: 502, headers: privateHeaders })
 }
 
-export async function forwardPanelFulfillment(request: Request, reference: string) {
+export function forwardPanelFulfillment(request: Request, reference: string) {
+  return forwardPanelOrderStatus(request, reference, 'fulfilled')
+}
+
+export function forwardPanelCancellation(request: Request, reference: string) {
+  return forwardPanelOrderStatus(request, reference, 'canceled')
+}
+
+async function forwardPanelOrderStatus(request: Request, reference: string, status: 'fulfilled' | 'canceled') {
   if (!hasSamePanelOrigin(request)) return new Response(null, { status: 403, headers: privateHeaders })
   if (!isPanelOrderReference(reference)) return new Response(null, { status: 404, headers: privateHeaders })
 
@@ -155,7 +163,7 @@ export async function forwardPanelFulfillment(request: Request, reference: strin
       `/api/v1/panel/orders/${encodeURIComponent(reference)}/status`,
       forwarded,
       'PATCH',
-      JSON.stringify({ status: 'fulfilled' }),
+      JSON.stringify({ status }),
     )
     if (upstream.status === 200 || [401, 403, 404, 409, 419, 422, 429].includes(upstream.status)) {
       return new Response(null, {

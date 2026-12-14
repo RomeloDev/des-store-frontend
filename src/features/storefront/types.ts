@@ -127,3 +127,17 @@ export interface ProductReview {
   reviewer_name: string | null;
   created_at: string | null;
 }
+
+export interface InquiryInput {
+  product_slug: string;
+  customer_name: string;
+  customer_email: string | null;
+  customer_phone: string | null;
+  message: string | null;
+}
+
+export interface InquiryResponse {
+  data: {
+    id: number;
+  };
+}

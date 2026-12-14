@@ -143,8 +143,8 @@ fulfill it, and confirm stock does not go down a second time.
 
 ### 8. Add vehicle inquiries
 
-- [ ] Create an inquiry from a motorcycle or Bajaj product page. Store the product
-  ID, name, one contact method, and an optional message.
+- [x] Create an inquiry from a motorcycle or Bajaj product page with the shopper's
+  name and at least one contact method (email or phone).
 - [ ] Add an Inquiries list for staff. Let staff view the product and contact
   details and move an inquiry from **New** to **Contacted** or **Closed**.
 - [ ] Verify that submitting or closing an inquiry leaves the stock count the same.

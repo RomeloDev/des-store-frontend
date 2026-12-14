@@ -4,6 +4,7 @@ import type {
   CategoryTreeNode,
   FeaturedProductSection,
   HomepageSlideGroups,
+  InquiryInput,
   PaginatedResponse,
   ProductCard,
   ProductDetail,
@@ -23,6 +24,15 @@ function getStorefrontApiUrl() {
 
 export function postProductReview(slug: string, payload: unknown): Promise<Response> {
   return fetch(`${getStorefrontApiUrl()}/products/${encodeURIComponent(slug)}/reviews`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    cache: 'no-store',
+  })
+}
+
+export function postInquiry(payload: InquiryInput): Promise<Response> {
+  return fetch(`${getStorefrontApiUrl()}/inquiries`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

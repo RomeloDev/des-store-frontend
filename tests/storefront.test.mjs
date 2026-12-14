@@ -16,6 +16,7 @@ const { getCategoryProductSections, getPaginatedProductsByCategory, getProductBy
 const { fetchCategoryProductPage } = await import('../src/features/storefront/hooks/useCategoryPagination.ts')
 const { GET } = await import('../src/app/api/storefront/categories/[slug]/products/route.ts')
 const { POST } = await import('../src/app/api/storefront/products/[slug]/reviews/route.ts')
+const { POST: postInquiryRoute } = await import('../src/app/api/storefront/inquiries/route.ts')
 
 process.env.STOREFRONT_API_URL = 'http://storefront.test'
 
@@ -169,6 +170,64 @@ test('review submission logs use safe error categories and return the generic 50
   }
 
   assert.equal(log.mock.callCount(), 2)
+})
+
+test('inquiry submissions forward Laravel success, validation, and rate-limit responses', async (t) => {
+  const payload = {
+    product_slug: 'honda-ww160st',
+    customer_name: 'Test Rider',
+    customer_email: 'rider@example.test',
+    customer_phone: null,
+  }
+  const validation = {
+    message: 'The given data was invalid.',
+    errors: { customer_email: ['Enter a valid email address.'] },
+  }
+  let status = 201
+  const upstream = t.mock.method(globalThis, 'fetch', (url, options) => {
+    assert.equal(url, 'http://storefront.test/inquiries')
+    assert.equal(options.method, 'POST')
+    assert.equal(options.headers.Accept, 'application/json')
+    assert.deepEqual(JSON.parse(options.body), payload)
+    return Response.json(status === 422 ? validation : { data: { id: 7 } }, {
+      status,
+      headers: status === 429 ? { 'Retry-After': '30' } : undefined,
+    })
+  })
+  const request = () => new Request('http://next.test/api/storefront/inquiries', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+  const created = await postInquiryRoute(request())
+  assert.equal(created.status, 201)
+  assert.deepEqual(await created.json(), { data: { id: 7 } })
+
+  status = 422
+  const invalid = await postInquiryRoute(request())
+  assert.equal(invalid.status, 422)
+  assert.deepEqual(await invalid.json(), validation)
+
+  status = 404
+  const missing = await postInquiryRoute(request())
+  assert.equal(missing.status, 404)
+
+  status = 429
+  const limited = await postInquiryRoute(request())
+  assert.equal(limited.status, 429)
+  assert.equal(limited.headers.get('retry-after'), '30')
+
+  status = 500
+  const failed = await postInquiryRoute(request())
+  assert.equal(failed.status, 502)
+  assert.deepEqual(await failed.json(), { message: 'Could not send your inquiry. Please try again.' })
+
+  const badJson = new Request('http://next.test/api/storefront/inquiries', {
+    method: 'POST',
+    body: 'not JSON',
+  })
+  assert.equal((await postInquiryRoute(badJson)).status, 400)
+  assert.equal(upstream.mock.callCount(), 5)
 })
 
 test('vehicles allow inquiries with zero stock or unknown availability', () => {

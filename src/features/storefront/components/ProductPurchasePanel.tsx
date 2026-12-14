@@ -6,6 +6,7 @@ import { useGuestCart } from '@/features/cart/context'
 import { ClipboardList, MapPin, MessageCircle, Minus, Plus, ShoppingCart } from 'lucide-react'
 import type { BranchInventoryItem, ProductKind } from '@/features/storefront/types'
 import { getProductAction, getTotalBranchStock } from '@/features/storefront/utils'
+import ProductInquiryForm from './ProductInquiryForm'
 
 interface ProductPurchasePanelProps {
   productName: string
@@ -31,6 +32,7 @@ export default function ProductPurchasePanel({
 
   const selectedBranch = branchInventory.find((row) => row.branch.slug === selectedBranchSlug)
   const action = getProductAction(kind, selectedBranch?.quantity ?? null)
+  const acceptsInquiry = kind === 'motorcycle' || kind === 'bajaj'
   const totalStock = getTotalBranchStock(branchInventory)
   const maxQuantity = selectedBranch?.quantity ?? 0
   const needsBranch = kind === 'appliance' && !selectedBranch && (totalStock ?? 0) > 0
@@ -151,16 +153,17 @@ export default function ProductPurchasePanel({
           </button>
         </div>
       ) : action.type === 'inquiry' ? (
-        <button
-          type="button"
-          onClick={() =>
-            setNotice(`Vehicle inquiries will open a form soon. You can also contact us directly for ${productName}.`)
-          }
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1429a6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#102178]"
-        >
-          <MessageCircle aria-hidden="true" className="size-4" />
-          {action.label}
-        </button>
+        acceptsInquiry ? (
+          <ProductInquiryForm productName={productName} productSlug={productSlug} />
+        ) : (
+          <a
+            href={contactUrl}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1429a6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#102178]"
+          >
+            <MessageCircle aria-hidden="true" className="size-4" />
+            Contact us about this model
+          </a>
+        )
       ) : (
         <button
           type="button"

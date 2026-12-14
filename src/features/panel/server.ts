@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { headers } from 'next/headers'
+import { isPanelInventoryPage, panelInventoryHref, type PanelInventoryPage } from '@/features/panel/inventory'
 import { isPanelOrderDetail, isPanelOrderReference, isPanelOrdersPage, panelOrdersApiPath, type PanelOrderDetail, type PanelOrdersPage, type PanelOrderStatusFilter } from '@/features/panel/orders'
 
 export interface PanelUser {
@@ -55,11 +56,11 @@ export const readPanelSession = cache(async (): Promise<PanelSession> => {
   return { status: 'unavailable' }
 })
 
-type PanelOrderResult<T> =
+type PanelResourceResult<T> =
   | { status: 'ok'; data: T }
-  | { status: 'guest' | 'forbidden' | 'not-found' | 'unavailable' }
+  | { status: 'guest' | 'forbidden' | 'not-found' | 'invalid' | 'unavailable' }
 
-async function readPanelOrderResource<T>(path: string, parse: (body: unknown) => T | null): Promise<PanelOrderResult<T>> {
+async function readPanelResource<T>(path: string, parse: (body: unknown) => T | null): Promise<PanelResourceResult<T>> {
   const cookie = (await headers()).get('cookie')
   if (!cookie) return { status: 'guest' }
 
@@ -68,6 +69,7 @@ async function readPanelOrderResource<T>(path: string, parse: (body: unknown) =>
     if (response.status === 401) return { status: 'guest' }
     if (response.status === 403) return { status: 'forbidden' }
     if (response.status === 404) return { status: 'not-found' }
+    if (response.status === 422) return { status: 'invalid' }
     if (response.ok) {
       const data = parse(await response.json())
       if (data !== null) return { status: 'ok', data }
@@ -79,17 +81,24 @@ async function readPanelOrderResource<T>(path: string, parse: (body: unknown) =>
 }
 
 export function readPanelOrders(page: number, status?: PanelOrderStatusFilter) {
-  return readPanelOrderResource<PanelOrdersPage>(
+  return readPanelResource<PanelOrdersPage>(
     panelOrdersApiPath(page, status),
     (body) => isPanelOrdersPage(body) ? body : null,
   )
 }
 
 export function readPanelOrderDetail(reference: string) {
-  return readPanelOrderResource<PanelOrderDetail>(`/api/v1/panel/orders/${encodeURIComponent(reference)}`, (body) => {
+  return readPanelResource<PanelOrderDetail>(`/api/v1/panel/orders/${encodeURIComponent(reference)}`, (body) => {
     const detail = typeof body === 'object' && body !== null && 'data' in body ? body.data : null
     return isPanelOrderDetail(detail) ? detail : null
   })
+}
+
+export function readPanelInventory(page: number, branch?: number) {
+  return readPanelResource<PanelInventoryPage>(
+    `/api/v1${panelInventoryHref(page, branch)}`,
+    (body) => isPanelInventoryPage(body) ? body : null,
+  )
 }
 
 const actions = {

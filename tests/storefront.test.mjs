@@ -19,6 +19,25 @@ const { POST } = await import('../src/app/api/storefront/products/[slug]/reviews
 
 process.env.STOREFRONT_API_URL = 'http://storefront.test'
 
+test('staff inventory validates stock rows and preserves the selected branch in page URLs', async () => {
+  const { isPanelInventoryPage, panelInventoryHref, parseInventoryQueryNumber } =
+    await import('../src/features/panel/inventory.ts')
+
+  const branch = parseInventoryQueryNumber('8')
+  assert.equal(panelInventoryHref(2, branch), '/panel/inventory?branch_id=8&page=2')
+  assert.equal(panelInventoryHref(1, branch), '/panel/inventory?branch_id=8')
+  assert.equal(panelInventoryHref(), '/panel/inventory')
+  for (const invalid of ['', '0', '-1', '3.5', '9007199254740992', ['8']]) {
+    assert.equal(parseInventoryQueryNumber(invalid), undefined)
+  }
+
+  const row = { id: 1, branch_id: 8, branch_name: 'Cebu', product_id: 2, product_name: 'Air conditioner', quantity: 0 }
+  const page = { data: [row], current_page: 1, last_page: 1, from: 1, to: 1, total: 1 }
+  assert.equal(isPanelInventoryPage(page), true)
+  assert.equal(isPanelInventoryPage({ ...page, data: [{ ...row, branch_name: undefined }] }), false)
+  assert.equal(isPanelInventoryPage({ ...page, data: [{ ...row, quantity: -1 }] }), false)
+})
+
 test('panel navigation shows only the sections listed in the account permissions', async () => {
   const { visiblePanelSections } = await import('../src/features/panel/navigation.ts')
   const paths = (permissions) => visiblePanelSections(permissions).map((section) => section.path)

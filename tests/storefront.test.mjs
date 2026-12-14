@@ -65,6 +65,22 @@ test('panel order details keep the originating page and accept saved numeric lin
   assert.equal(isPanelOrderDetail({ ...detail, items: [{ ...line, unit_price_centavos: '62500' }] }), false)
 })
 
+test('panel order status is validated and preserved in list, API, and detail links', async () => {
+  const { parseOrderStatus, panelOrdersHref, panelOrdersApiPath, panelOrderDetailHref, panelOrdersPageStatus } =
+    await import('../src/features/panel/orders.ts')
+  const reference = '01K00000000000000000000000'
+
+  assert.equal(parseOrderStatus('canceled'), 'canceled')
+  for (const value of [undefined, '', 'cancelled', 'unexpected', ['pending', 'fulfilled']]) {
+    assert.equal(parseOrderStatus(value), undefined)
+  }
+  assert.equal(panelOrdersHref(1, 'fulfilled'), '/panel/orders?status=fulfilled')
+  assert.equal(panelOrdersHref(2, 'pending'), '/panel/orders?page=2&status=pending')
+  assert.equal(panelOrdersApiPath(2, 'pending'), '/api/v1/panel/orders?page=2&status=pending')
+  assert.equal(panelOrderDetailHref(reference, 2, 'pending'), `/panel/orders/${reference}?page=2&status=pending`)
+  assert.equal(panelOrdersPageStatus({ first_page_url: 'http://laravel.test/api/v1/panel/orders?status=canceled&page=1' }), 'canceled')
+})
+
 test('review submissions forward Laravel success, validation, and rate-limit responses', async (t) => {
   const payload = { rating: 5, content: 'Easy to set up.', reviewer_name: null, reviewer_email: 'reviewer@example.test' }
   const validation = { message: 'Check the review fields.', errors: { reviewer_email: ['Enter a valid email address.'] } }

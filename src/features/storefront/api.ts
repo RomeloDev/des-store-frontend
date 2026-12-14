@@ -41,7 +41,7 @@ export class StorefrontApiError extends Error {
   readonly status: number
 
   constructor(status: number, path: string) {
-    super(`Could not load storefront data: ${path}`)
+    super(`Could not load storefront data (${status}): ${path}`)
     this.status = status
   }
 }

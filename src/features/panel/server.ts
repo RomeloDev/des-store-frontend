@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { headers } from 'next/headers'
-import { isPanelOrderDetail, isPanelOrdersPage, type PanelOrderDetail, type PanelOrdersPage } from '@/features/panel/orders'
+import { isPanelOrderDetail, isPanelOrdersPage, panelOrdersApiPath, type PanelOrderDetail, type PanelOrdersPage, type PanelOrderStatusFilter } from '@/features/panel/orders'
 
 export interface PanelUser {
   name: string
@@ -78,9 +78,9 @@ async function readPanelOrderResource<T>(path: string, parse: (body: unknown) =>
   return { status: 'unavailable' }
 }
 
-export function readPanelOrders(page: number) {
+export function readPanelOrders(page: number, status?: PanelOrderStatusFilter) {
   return readPanelOrderResource<PanelOrdersPage>(
-    `/api/v1/panel/orders?page=${page}`,
+    panelOrdersApiPath(page, status),
     (body) => isPanelOrdersPage(body) ? body : null,
   )
 }

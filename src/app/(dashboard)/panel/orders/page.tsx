@@ -2,23 +2,26 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
+import PanelOrderStatusFilter from '@/features/panel/components/PanelOrderStatusFilter'
 import PanelOrdersView from '@/features/panel/components/PanelOrdersView'
-import { panelOrdersHref, parseOrderPage } from '@/features/panel/orders'
+import { panelOrdersHref, parseOrderPage, parseOrderStatus } from '@/features/panel/orders'
 import { readPanelOrders, readPanelSession } from '@/features/panel/server'
 
 export const metadata: Metadata = { title: 'Orders | DES Strong Motors' }
 
 interface PanelOrdersPageProps {
-  searchParams: Promise<{ page?: string | string[] }>
+  searchParams: Promise<{ page?: string | string[]; status?: string | string[] }>
 }
 
 async function OrdersLoader({ searchParams }: PanelOrdersPageProps) {
   await connection()
   const session = await readPanelSession()
   if (session.status !== 'authenticated') return null
-  const page = parseOrderPage((await searchParams).page)
+  const query = await searchParams
+  const page = parseOrderPage(query.page)
+  const status = parseOrderStatus(query.status)
   const result = session.user.permissions.includes('orders.view')
-    ? await readPanelOrders(page)
+    ? await readPanelOrders(page, status)
     : { status: 'forbidden' as const }
 
   if (result.status === 'guest') redirect('/login')
@@ -27,16 +30,25 @@ async function OrdersLoader({ searchParams }: PanelOrdersPageProps) {
   }
   if (result.status !== 'ok') {
     return (
-      <form action="/panel/orders" className="rounded-xl border border-[#E2E8F0] bg-white p-6">
-        <p role="alert" className="text-sm">Could not load orders. Try again shortly.</p>
-        <input type="hidden" name="page" value={page} />
-        <button className="mt-3 rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm font-semibold text-[#0033A0] hover:bg-slate-50">Try again</button>
-      </form>
+      <>
+        <PanelOrderStatusFilter status={status} />
+        <form action="/panel/orders" className="rounded-xl border border-[#E2E8F0] bg-white p-6">
+          <p role="alert" className="text-sm">Could not load orders. Try again shortly.</p>
+          {page > 1 && <input type="hidden" name="page" value={page} />}
+          {status && <input type="hidden" name="status" value={status} />}
+          <button className="mt-3 rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm font-semibold text-[#0033A0] hover:bg-slate-50">Try again</button>
+        </form>
+      </>
     )
   }
-  if (page > result.data.last_page) redirect(panelOrdersHref(result.data.last_page))
+  if (page > result.data.last_page) redirect(panelOrdersHref(result.data.last_page, status))
 
-  return <PanelOrdersView page={result.data} />
+  return (
+    <>
+      <PanelOrderStatusFilter status={status} />
+      <PanelOrdersView page={result.data} />
+    </>
+  )
 }
 
 export default function OrdersPage({ searchParams }: PanelOrdersPageProps) {

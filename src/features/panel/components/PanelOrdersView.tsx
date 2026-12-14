@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import PanelOrderStatus from '@/features/panel/components/PanelOrderStatus'
-import { formatPanelOrderDate, formatPanelOrderTotal, panelOrderDetailHref, panelOrdersHref, type PanelOrdersPage } from '@/features/panel/orders'
+import { formatPanelOrderDate, formatPanelOrderTotal, panelOrderDetailHref, panelOrdersHref, panelOrdersPageStatus, type PanelOrdersPage } from '@/features/panel/orders'
 
 interface PanelOrdersViewProps {
   page: PanelOrdersPage
@@ -10,10 +10,11 @@ interface PanelOrdersViewProps {
 const pageLink = 'inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 text-sm font-semibold text-[#0033A0] hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033A0]'
 
 export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
+  const status = panelOrdersPageStatus(page)
   if (!page.data.length) {
     return (
       <p className="rounded-xl border border-[#E2E8F0] bg-white p-6 text-sm text-[#64748B]">
-        No orders have been placed yet.
+        {status ? 'No orders match this status.' : 'No orders have been placed yet.'}
       </p>
     )
   }
@@ -41,7 +42,7 @@ export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
               return (
                 <tr key={order.reference}>
                   <th scope="row" className="whitespace-nowrap px-5 py-3.5 font-semibold">
-                    <Link href={panelOrderDetailHref(order.reference, page.current_page)} prefetch={false}
+                    <Link href={panelOrderDetailHref(order.reference, page.current_page, status)} prefetch={false}
                       aria-label={`View order ${order.reference}`}
                       className="rounded-sm text-[#0033A0] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033A0]">
                       {order.reference}
@@ -56,7 +57,7 @@ export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
                     {placed.dateTime ? <time dateTime={placed.dateTime}>{placed.label}</time> : placed.label}
                   </td>
                   <td className="px-5 py-3.5">
-                    <Link href={panelOrderDetailHref(order.reference, page.current_page)} prefetch={false}
+                    <Link href={panelOrderDetailHref(order.reference, page.current_page, status)} prefetch={false}
                       aria-label={`View order ${order.reference}`}
                       className="rounded-sm text-[#0033A0] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033A0]">
                       View
@@ -73,7 +74,7 @@ export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
         {page.last_page > 1 && (
           <nav aria-label="Orders pagination" className="flex flex-wrap items-center gap-2">
             {page.current_page > 1 && (
-              <Link href={panelOrdersHref(page.current_page - 1)} prefetch={false} rel="prev" className={pageLink}>
+              <Link href={panelOrdersHref(page.current_page - 1, status)} prefetch={false} rel="prev" className={pageLink}>
                 <ChevronLeft aria-hidden="true" className="size-4" /> Previous
               </Link>
             )}
@@ -81,7 +82,7 @@ export default function PanelOrdersView({ page }: PanelOrdersViewProps) {
               Page {page.current_page} of {page.last_page}
             </span>
             {page.current_page < page.last_page && (
-              <Link href={panelOrdersHref(page.current_page + 1)} prefetch={false} rel="next" className={pageLink}>
+              <Link href={panelOrdersHref(page.current_page + 1, status)} prefetch={false} rel="next" className={pageLink}>
                 Next <ChevronRight aria-hidden="true" className="size-4" />
               </Link>
             )}

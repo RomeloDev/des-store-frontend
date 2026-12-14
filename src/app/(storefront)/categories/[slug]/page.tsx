@@ -5,6 +5,7 @@ import StorefrontPageHeader from '@/app/(storefront)/_components/StorefrontPageH
 import { getCategory, getCategoryProductSections } from '@/features/storefront/api'
 import CategoryCatalogView from '@/features/storefront/components/CategoryCatalogView'
 import StorefrontFooter from '@/features/storefront/components/StorefrontFooter'
+import { StorefrontApiError } from '@/features/storefront/api';
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>
@@ -33,7 +34,17 @@ async function CategoryCatalogLoader({ params }: CategoryPageProps) {
   }
 
   const isParentWithChildren = category.children.length > 0
-  const sections = await getCategoryProductSections(category)
+  const sections = await getCategoryProductSections(category).catch((error: unknown) => {
+    if (error instanceof StorefrontApiError && error.status === 429) {
+      return null
+    }
+
+    throw error
+  })
+
+  if (sections === null) {
+    return <p role="status">The catalog is busy. Try again shortly.</p>
+  }
 
   return (
     <CategoryCatalogView

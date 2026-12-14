@@ -5,14 +5,14 @@ import { connection } from 'next/server'
 import { ArrowLeft } from 'lucide-react'
 import { Suspense } from 'react'
 import PanelOrderDetailView from '@/features/panel/components/PanelOrderDetailView'
-import { isPanelOrderReference, panelOrderDetailHref, panelOrdersHref, parseOrderPage } from '@/features/panel/orders'
+import { isPanelOrderReference, panelOrderDetailHref, panelOrdersHref, parseOrderPage, parseOrderStatus } from '@/features/panel/orders'
 import { readPanelOrderDetail, readPanelSession } from '@/features/panel/server'
 
 export const metadata: Metadata = { title: 'Order details | DES Strong Motors' }
 
 interface OrderDetailPageProps {
   params: Promise<{ reference: string }>
-  searchParams: Promise<{ page?: string | string[] }>
+  searchParams: Promise<{ page?: string | string[]; status?: string | string[] }>
 }
 
 async function OrderDetailLoader({ params, searchParams }: OrderDetailPageProps) {
@@ -21,6 +21,7 @@ async function OrderDetailLoader({ params, searchParams }: OrderDetailPageProps)
   if (session.status !== 'authenticated') return null
   const [{ reference }, query] = await Promise.all([params, searchParams])
   const page = parseOrderPage(query.page)
+  const status = parseOrderStatus(query.status)
   if (!isPanelOrderReference(reference)) notFound()
 
   const result = session.user.permissions.includes('orders.view')
@@ -31,7 +32,7 @@ async function OrderDetailLoader({ params, searchParams }: OrderDetailPageProps)
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href={panelOrdersHref(page)} prefetch={false}
+      <Link href={panelOrdersHref(page, status)} prefetch={false}
         className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-semibold text-[#0033A0] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033A0]">
         <ArrowLeft aria-hidden="true" className="size-4" /> Back to Orders
       </Link>
@@ -43,6 +44,7 @@ async function OrderDetailLoader({ params, searchParams }: OrderDetailPageProps)
         <form action={panelOrderDetailHref(reference, 1)} className="rounded-xl border border-[#E2E8F0] bg-white p-6">
           <p role="alert" className="text-sm">Could not load this order. Try again shortly.</p>
           {page > 1 && <input type="hidden" name="page" value={page} />}
+          {status && <input type="hidden" name="status" value={status} />}
           <button className="mt-3 rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm font-semibold text-[#0033A0] hover:bg-slate-50">Try again</button>
         </form>
       )}

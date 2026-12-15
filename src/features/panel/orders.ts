@@ -1,4 +1,5 @@
 import { formatPeso } from '@/lib/utils'
+export { formatPanelDate as formatPanelOrderDate, parsePanelPage as parseOrderPage } from '@/features/panel/list'
 
 export interface PanelOrder {
   reference: string
@@ -42,12 +43,6 @@ export function parseOrderStatus(value: unknown) {
   return panelOrderStatuses.find((status) => status === value)
 }
 
-export function parseOrderPage(value: string | string[] | undefined) {
-  if (typeof value !== 'string' || !/^\d+$/.test(value)) return 1
-  const page = Number(value)
-  return Number.isSafeInteger(page) && page > 0 ? page : 1
-}
-
 function orderQuery(page: number, status?: PanelOrderStatusFilter) {
   const query = new URLSearchParams()
   if (page > 1) query.set('page', String(page))
@@ -79,23 +74,6 @@ export function isPanelOrderReference(reference: string) {
 
 export function formatPanelOrderTotal(centavos: number) {
   return formatPeso(centavos / 100)
-}
-
-const dateFormatter = new Intl.DateTimeFormat('en-PH', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Manila',
-})
-
-export function formatPanelOrderDate(value: string) {
-  // Laravel's query builder returns an unzoned SQL timestamp in the database's UTC timezone.
-  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)
-    ? value.replace(' ', 'T') + 'Z'
-    : value
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime())
-    ? { label: 'Unavailable', dateTime: undefined }
-    : { label: dateFormatter.format(date), dateTime: date.toISOString() }
 }
 
 function isPanelOrder(value: unknown): value is PanelOrder {

@@ -13,7 +13,7 @@ interface PanelSidebarProps {
 }
 
 const groups = [
-  { label: 'Operations', ids: ['orders', 'inventory'] },
+  { label: 'Operations', ids: ['orders', 'inventory', 'inquiries'] },
   { label: 'Storefront', ids: ['slides'] },
   { label: 'Administration', ids: ['users'] },
 ] as const satisfies readonly { label: string; ids: readonly PanelSection['id'][] }[]

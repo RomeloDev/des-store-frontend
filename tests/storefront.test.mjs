@@ -45,10 +45,24 @@ test('panel navigation shows only the sections listed in the account permissions
 
   assert.deepEqual(paths(['orders.view', 'orders.update', 'inventory.manage']), ['orders', 'inventory'])
   assert.deepEqual(paths(['cms.slides.view', 'cms.slides.publish']), ['cms/slides'])
+  assert.deepEqual(paths(['inquiries.view']), ['inquiries'])
   assert.deepEqual(paths(['orders.view', 'inventory.manage', 'cms.slides.view', 'users.manage']), [
     'orders', 'inventory', 'cms/slides', 'admin/users',
   ])
   assert.deepEqual(paths(['orders.update', 'unknown.permission']), [])
+})
+
+test('panel inquiries accept the Laravel paginator and optional customer details', async () => {
+  const { isPanelInquiriesPage, panelInquiriesHref } = await import('../src/features/panel/inquiries.ts')
+  const row = { id: 21, product_name: 'Test Motorcycle', product_slug: 'test-motorcycle', customer_name: 'Test Shopper',
+    customer_email: null, customer_phone: '09000000000', message: null, status: 'new', created_at: '2026-01-01 12:00:00' }
+  const page = { data: [row], current_page: 2, last_page: 2, from: 21, to: 21, total: 21 }
+
+  assert.equal(panelInquiriesHref(), '/panel/inquiries')
+  assert.equal(panelInquiriesHref(2), '/panel/inquiries?page=2')
+  assert.equal(isPanelInquiriesPage(page), true)
+  assert.equal(isPanelInquiriesPage({ ...page, data: [{ ...row, status: undefined }] }), false)
+  assert.equal(isPanelInquiriesPage({ ...page, last_page: 0 }), false)
 })
 
 test('panel orders use safe page numbers and render Laravel UTC timestamps in Manila time', async () => {

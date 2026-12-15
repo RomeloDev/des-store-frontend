@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import PanelInquiryStatusActions from '@/features/panel/components/PanelInquiryStatusActions'
 import { panelInquiriesHref, type PanelInquiriesPage } from '@/features/panel/inquiries'
 import { formatPanelDate } from '@/features/panel/list'
 
@@ -48,6 +49,7 @@ export default function PanelInquiriesView({ page }: PanelInquiriesViewProps) {
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${inquiry.status === 'new' ? 'bg-[#FFD700]/20 text-amber-900' : 'bg-slate-100 text-slate-700'}`}>
                       {inquiry.status}
                     </span>
+                    <PanelInquiryStatusActions key={inquiry.status} id={inquiry.id} status={inquiry.status} />
                   </td>
                   <td className="w-64 max-w-64 px-5 py-3.5">
                     {inquiry.message ? (

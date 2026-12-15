@@ -19,6 +19,14 @@ export interface PanelInquiriesPage {
   total: number
 }
 
+export type InquiryStatusTarget = 'contacted' | 'closed'
+
+export function inquiryStatusTargets(status: string): InquiryStatusTarget[] {
+  if (status === 'new') return ['contacted', 'closed']
+  if (status === 'contacted') return ['closed']
+  return []
+}
+
 export function panelInquiriesHref(page = 1) {
   return page > 1 ? `/panel/inquiries?page=${page}` : '/panel/inquiries'
 }

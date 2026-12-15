@@ -23,7 +23,7 @@ inquiry without changing stock.
 | `/inventory` | Staff | List, add, edit, and archive products. Sell or restock units and see low-stock products. |
 | `/panel/inventory` | Staff and admins | View live stock by branch, page through inventory records, and adjust quantities. |
 | `/panel/orders` | Staff and admins | List orders, view order details, and mark pending orders fulfilled or canceled. |
-| `/panel/inquiries` | Staff and admins | Read paginated motorcycle and Bajaj inquiries. |
+| `/panel/inquiries` | Staff and admins | Read paginated motorcycle and Bajaj inquiries and update their status. |
 | `/cms` | Staff | Manage and publish homepage content. |
 
 ## Already built
@@ -146,7 +146,7 @@ fulfill it, and confirm stock does not go down a second time.
 - [x] Create an inquiry from a motorcycle or Bajaj product page with the shopper's
   name and at least one contact method (email or phone).
 - [x] Add a paginated Inquiries list where staff can view the product, contact details, message, and status.
-- [ ] Let staff move an inquiry from **New** to **Contacted** or **Closed**.
+- [x] Let staff move an inquiry from **New** to **Contacted** or **Closed**.
 - [ ] Verify that submitting or closing an inquiry leaves the stock count the same.
   Also verify that checkout rejects a motorcycle or Bajaj product ID.
 

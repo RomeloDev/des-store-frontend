@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
 import PanelInquiriesView from '@/features/panel/components/PanelInquiriesView'
+import PanelInquiryUpdateProvider from '@/features/panel/components/PanelInquiryUpdateProvider'
 import { panelInquiriesHref } from '@/features/panel/inquiries'
 import { parsePanelPage } from '@/features/panel/list'
 import { readPanelInquiries, readPanelSession } from '@/features/panel/server'
@@ -38,7 +39,11 @@ async function InquiriesLoader({ searchParams }: InquiriesPageProps) {
   }
 
   if (page > result.data.last_page) redirect(panelInquiriesHref(result.data.last_page))
-  return <PanelInquiriesView page={result.data} />
+  return (
+    <PanelInquiryUpdateProvider allowed={session.user.permissions.includes('inquiries.update')}>
+      <PanelInquiriesView page={result.data} />
+    </PanelInquiryUpdateProvider>
+  )
 }
 
 export default function InquiriesPage({ searchParams }: InquiriesPageProps) {

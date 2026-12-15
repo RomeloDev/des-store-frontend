@@ -184,6 +184,15 @@ export function forwardPanelInventoryAdjustment(request: Request, inventory: str
   return forwardPanelPatch(request, `/api/v1/panel/inventory/${id}`)
 }
 
+export function forwardPanelInquiryStatus(request: Request, inquiry: string) {
+  if (!hasSamePanelOrigin(request)) return new Response(null, { status: 403, headers: privateHeaders })
+  if (!/^[1-9]\d*$/.test(inquiry) || !Number.isSafeInteger(Number(inquiry))) {
+    return new Response(null, { status: 404, headers: privateHeaders })
+  }
+
+  return forwardPanelPatch(request, `/api/v1/panel/inquiries/${inquiry}/status`)
+}
+
 async function forwardPanelPatch(request: Request, path: string, body?: string) {
   try {
     const forwarded = panelMutationHeaders(request)

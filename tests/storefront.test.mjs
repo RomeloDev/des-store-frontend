@@ -65,6 +65,15 @@ test('panel inquiries accept the Laravel paginator and optional customer details
   assert.equal(isPanelInquiriesPage({ ...page, last_page: 0 }), false)
 })
 
+test('inquiry actions match the allowed status transitions', async () => {
+  const { inquiryStatusTargets } = await import('../src/features/panel/inquiries.ts')
+
+  assert.deepEqual(inquiryStatusTargets('new'), ['contacted', 'closed'])
+  assert.deepEqual(inquiryStatusTargets('contacted'), ['closed'])
+  assert.deepEqual(inquiryStatusTargets('closed'), [])
+  assert.deepEqual(inquiryStatusTargets('unknown'), [])
+})
+
 test('panel orders use safe page numbers and render Laravel UTC timestamps in Manila time', async () => {
   const { parseOrderPage, panelOrdersHref, formatPanelOrderDate, isPanelOrdersPage } =
     await import('../src/features/panel/orders.ts')

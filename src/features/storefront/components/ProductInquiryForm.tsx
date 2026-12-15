@@ -1,7 +1,7 @@
 'use client'
 
 import { MessageCircle } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { submitInquiry } from '@/features/storefront/inquiries-client'
 
 interface ProductInquiryFormProps {
@@ -15,10 +15,12 @@ type FieldErrors = Partial<Record<InquiryField, string>>
 const fieldOrder: InquiryField[] = ['customer_name', 'customer_email', 'customer_phone']
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const phonePattern = /^\+?[0-9]{7,15}$/
+const subscribeToHydration = () => () => {}
 const fieldClass =
   'mt-1 block w-full rounded-lg border border-[#c5d7ea] bg-white px-3 py-2 text-sm text-[#10254c] outline-none focus:border-[#1429a6] focus:ring-2 focus:ring-[#1429a6]/20 aria-invalid:border-red-600'
 
 export default function ProductInquiryForm({ productName, productSlug }: ProductInquiryFormProps) {
+  const isHydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false)
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
   const formErrorRef = useRef<HTMLParagraphElement>(null)
@@ -71,7 +73,7 @@ export default function ProductInquiryForm({ productName, productSlug }: Product
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting) return
+    if (!isHydrated || isSubmitting) return
 
     const form = event.currentTarget
     const values = new FormData(form)
@@ -143,6 +145,7 @@ export default function ProductInquiryForm({ productName, productSlug }: Product
   return (
     <form
       ref={formRef}
+      method="post"
       onSubmit={handleSubmit}
       noValidate
       aria-labelledby={`${id}-title`}
@@ -161,7 +164,11 @@ export default function ProductInquiryForm({ productName, productSlug }: Product
         </div>
       </div>
 
-      <fieldset disabled={isSubmitting} className="mt-4 space-y-4">
+      <noscript>
+        <p className="mt-3 text-sm text-slate-600">Enable JavaScript to send an inquiry.</p>
+      </noscript>
+
+      <fieldset disabled={!isHydrated || isSubmitting} className="mt-4 space-y-4">
         <div>
           <label htmlFor={`${id}-name`} className="text-sm font-semibold">
             Name
@@ -251,7 +258,6 @@ export default function ProductInquiryForm({ productName, productSlug }: Product
 
         <button
           type="submit"
-          disabled={isSubmitting}
           className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#1429a6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#102178] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Sending inquiry…' : 'Send inquiry'}

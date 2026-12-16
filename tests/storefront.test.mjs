@@ -4,6 +4,7 @@ import { test } from 'node:test'
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === 'next/headers') return nextResolve('next/headers.js', context)
     if (specifier.startsWith('@/')) {
       return nextResolve(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context)
     }
@@ -19,6 +20,36 @@ const { POST } = await import('../src/app/api/storefront/products/[slug]/reviews
 const { POST: postInquiryRoute } = await import('../src/app/api/storefront/inquiries/route.ts')
 
 process.env.STOREFRONT_API_URL = 'http://storefront.test'
+
+test('inquiry draft proxy preserves the validated payload and protects the mutation', async (t) => {
+  const { POST: generateDraft } = await import('../src/app/api/panel/inquiries/[inquiry]/draft/route.ts')
+  const draft = { inquiry_id: 21, summary: 'A shopper asks about stock.', draft_reply: 'We can check.', staff_notes: [] }
+  const fake = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(new URL(url).pathname, '/api/v1/panel/inquiries/21/draft')
+    assert.equal(options.method, 'POST')
+    assert.equal(options.body, undefined)
+    assert.equal(options.headers.get('x-xsrf-token'), 'fixture-token')
+    assert.equal(options.headers.get('cookie'), 'session=fixture')
+    return Response.json({ data: { ...draft, extra: 'ignored' } })
+  })
+  const request = (origin) => new Request('http://panel.test/api/panel/inquiries/21/draft', {
+    method: 'POST', headers: { origin, cookie: 'session=fixture', 'x-xsrf-token': 'fixture-token' },
+  })
+  const context = { params: Promise.resolve({ inquiry: '21' }) }
+  assert.equal((await generateDraft(request('http://other.test'), context)).status, 403)
+  const response = await generateDraft(request('http://panel.test'), context)
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('cache-control'), 'private, no-store')
+  assert.deepEqual(await response.json(), { data: draft })
+
+  fake.mock.mockImplementationOnce(async () => Response.json({ data: { ...draft, inquiry_id: 22 } }))
+  assert.equal((await generateDraft(request('http://panel.test'), context)).status, 502)
+  fake.mock.mockImplementationOnce(async () => new Response(null, { status: 429, headers: { 'Retry-After': '30' } }))
+  const limited = await generateDraft(request('http://panel.test'), context)
+  assert.equal(limited.status, 429)
+  assert.equal(limited.headers.get('retry-after'), '30')
+  assert.equal(fake.mock.callCount(), 3)
+})
 
 test('staff inventory validates stock rows and preserves the selected branch in page URLs', async () => {
   const { isPanelInventoryPage, panelInventoryHref, parseInventoryQueryNumber } =

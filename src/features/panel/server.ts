@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { headers } from 'next/headers'
-import { isPanelInquiriesPage, panelInquiriesHref, type PanelInquiriesPage } from '@/features/panel/inquiries'
+import { isPanelInquiriesPage, panelInquiriesHref, parsePanelInquiryDraft, type PanelInquiriesPage } from '@/features/panel/inquiries'
 import { isPanelInventoryPage, panelInventoryHref, parseInventoryQueryNumber, type PanelInventoryPage } from '@/features/panel/inventory'
 import { isPanelOrderDetail, isPanelOrderReference, isPanelOrdersPage, panelOrdersApiPath, type PanelOrderDetail, type PanelOrdersPage, type PanelOrderStatusFilter } from '@/features/panel/orders'
 
@@ -17,13 +17,13 @@ function panelOrigin() {
   return new URL(url).origin
 }
 
-async function sendToLaravel(path: string, headers: Headers, method = 'GET', body?: string) {
+async function sendToLaravel(path: string, headers: Headers, method = 'GET', body?: string, timeoutMs = 10000) {
   const origin = panelOrigin()
   headers.set('accept', 'application/json')
   headers.set('origin', origin)
   return fetch(origin + path, {
     method, headers, body, cache: 'no-store', redirect: 'manual',
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(timeoutMs),
   })
 }
 
@@ -191,6 +191,30 @@ export function forwardPanelInquiryStatus(request: Request, inquiry: string) {
   }
 
   return forwardPanelPatch(request, `/api/v1/panel/inquiries/${inquiry}/status`)
+}
+
+export async function forwardPanelInquiryDraft(request: Request, inquiry: string) {
+  if (!hasSamePanelOrigin(request)) return new Response(null, { status: 403, headers: privateHeaders })
+  const id = Number(inquiry)
+  if (!/^[1-9]\d*$/.test(inquiry) || !Number.isSafeInteger(id)) {
+    return new Response(null, { status: 404, headers: privateHeaders })
+  }
+
+  try {
+    // Laravel allows its n8n request to take up to 30 seconds.
+    const upstream = await sendToLaravel(`/api/v1/panel/inquiries/${id}/draft`, panelMutationHeaders(request), 'POST', undefined, 40000)
+    const headers = panelMutationResponseHeaders(upstream)
+    if (upstream.status === 200) {
+      const draft = parsePanelInquiryDraft(await upstream.json(), id)
+      if (draft) return Response.json({ data: draft }, { headers })
+    }
+    if ([401, 403, 404, 419, 422, 429, 502].includes(upstream.status)) {
+      return new Response(null, { status: upstream.status, headers })
+    }
+  } catch {
+    // Give the panel a generic error when Laravel is unavailable.
+  }
+  return new Response(null, { status: 502, headers: privateHeaders })
 }
 
 async function forwardPanelPatch(request: Request, path: string, body?: string) {

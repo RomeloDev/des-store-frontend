@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import PanelInquiryDraftButton from '@/features/panel/components/PanelInquiryDraftButton'
 import PanelInquiryStatusActions from '@/features/panel/components/PanelInquiryStatusActions'
 import { panelInquiriesHref, type PanelInquiriesPage } from '@/features/panel/inquiries'
 import { formatPanelDate } from '@/features/panel/list'
@@ -58,6 +59,9 @@ export default function PanelInquiriesView({ page }: PanelInquiriesViewProps) {
                         <p className="mt-2 wrap-anywhere whitespace-pre-wrap text-[#333333]">{inquiry.message}</p>
                       </details>
                     ) : <span className="text-[#64748B]">No message</span>}
+                    {inquiry.status === 'new' && inquiry.message?.trim() && (
+                      <PanelInquiryDraftButton id={inquiry.id} productName={inquiry.product_name} />
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-5 py-3.5 text-[#64748B]">
                     {received.dateTime ? <time dateTime={received.dateTime}>{received.label}</time> : received.label}

@@ -21,6 +21,24 @@ export interface PanelInquiriesPage {
 
 export type InquiryStatusTarget = 'contacted' | 'closed'
 
+export interface PanelInquiryDraft {
+  inquiry_id: number
+  summary: string
+  draft_reply: string
+  staff_notes: string[]
+}
+
+export function parsePanelInquiryDraft(value: unknown, id: number): PanelInquiryDraft | null {
+  if (typeof value !== 'object' || value === null || !('data' in value)) return null
+  if (typeof value.data !== 'object' || value.data === null) return null
+  const draft = value.data as Partial<PanelInquiryDraft>
+  if (draft.inquiry_id !== id || typeof draft.summary !== 'string' || !draft.summary.trim()
+    || typeof draft.draft_reply !== 'string' || !draft.draft_reply.trim()
+    || !Array.isArray(draft.staff_notes) || !draft.staff_notes.every((note) => typeof note === 'string')) return null
+
+  return { inquiry_id: id, summary: draft.summary, draft_reply: draft.draft_reply, staff_notes: draft.staff_notes }
+}
+
 export function inquiryStatusTargets(status: string): InquiryStatusTarget[] {
   if (status === 'new') return ['contacted', 'closed']
   if (status === 'contacted') return ['closed']

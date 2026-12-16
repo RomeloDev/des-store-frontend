@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { isPanelInquiriesPage, panelInquiriesHref, parsePanelInquiryDraft, type PanelInquiriesPage } from '@/features/panel/inquiries'
 import { isPanelInventoryPage, panelInventoryHref, parseInventoryQueryNumber, type PanelInventoryPage } from '@/features/panel/inventory'
 import { isPanelOrderDetail, isPanelOrderReference, isPanelOrdersPage, panelOrdersApiPath, type PanelOrderDetail, type PanelOrdersPage, type PanelOrderStatusFilter } from '@/features/panel/orders'
+import { isPanelUsersPage, panelUsersApiPath, type PanelUserRoleFilter, type PanelUsersPage } from '@/features/panel/users'
 
 export interface PanelUser {
   name: string
@@ -106,6 +107,13 @@ export function readPanelInquiries(page: number) {
   return readPanelResource<PanelInquiriesPage>(
     `/api/v1${panelInquiriesHref(page)}`,
     (body) => isPanelInquiriesPage(body) ? body : null,
+  )
+}
+
+export function readPanelUsers(page: number, role?: PanelUserRoleFilter) {
+  return readPanelResource<PanelUsersPage>(
+    panelUsersApiPath(page, role),
+    (body) => isPanelUsersPage(body) ? body : null,
   )
 }
 

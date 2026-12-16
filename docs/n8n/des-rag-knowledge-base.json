@@ -1,0 +1,160 @@
+{
+  "name": "DES Strong Motors - RAG Knowledge Base",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d3510000-0000-4000-8000-000000000001",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"document\": [\n    \"Branch Hours\\n\\nThe Demo Cebu branch is open Monday through Saturday from 9:00 AM to 5:00 PM. The branch is closed on Sundays.\",\n    \"Showroom Visit Policy\\n\\nCustomers may request showroom visits. Staff must confirm the preferred date, showroom schedule, and vehicle availability before confirming a visit.\",\n    \"Inquiry Follow-up Policy\\n\\nDealership staff must verify requested information before responding to customers. If information is unavailable, staff should follow up once the details are confirmed. No guaranteed response time is provided.\"\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ],
+      "id": "d3510000-0000-4000-8000-000000000002",
+      "name": "Prepare Document"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "document",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "id": "d3510000-0000-4000-8000-000000000003",
+      "name": "Split Documents"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "des_vehicle_rag_lab",
+          "mode": "id"
+        },
+        "clearStore": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ],
+      "id": "d3510000-0000-4000-8000-000000000004",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.document }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        220
+      ],
+      "id": "d3510000-0000-4000-8000-000000000005",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        600,
+        220
+      ],
+      "id": "d3510000-0000-4000-8000-000000000006",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ocVXwtMzZbf3lGLv",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Prepare Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Document": {
+      "main": [
+        [
+          {
+            "node": "Split Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Documents": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
